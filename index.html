@@ -11,66 +11,127 @@
    background: #161310;
    color: #1e1b18;
    font-family: 'Courier New', Courier, monospace;
-   padding: 10px 10px 72px;
+   padding: 10px 10px 40px;
    display: flex;
    flex-direction: column;
    align-items: center;
+   overflow-x: hidden;
+   position: relative;
+   min-height: 100vh;
  }
- .patrol-box {
+
+ /* АТМОСФЕРНЫЕ ДЕКОРАЦИИ: ОТПЕЧАТКИ ПАЛЬЦЕВ И ПОДСМАТРИВАЮЩИЕ ГЛАЗА */
+ .bg-decor {
    position: fixed;
-   bottom: 0;
-   left: 0;
-   width: 100%;
-   height: 62px;
+   inset: 0;
    pointer-events: none;
-   z-index: 900;
+   z-index: 1;
    overflow: hidden;
  }
- .detective-walk {
+ .fingerprint {
    position: absolute;
-   bottom: 2px;
-   left: -65px;
-   width: 60px;
-   height: 56px;
-   animation: walkX 14s linear infinite;
+   width: 90px;
+   height: 110px;
+   opacity: 0.14;
  }
- .detective-dir {
+ .fp-1 { top: 6%; left: -12px; transform: rotate(22deg); }
+ .fp-2 { bottom: 14%; right: -10px; transform: rotate(-28deg); }
+
+ .peeking-eyes {
+   position: fixed;
+   top: 52px;
+   right: 12px;
+   width: 48px;
+   height: 22px;
+   background: #0b0908;
+   border: 1px solid #3a3026;
+   border-radius: 12px;
+   display: flex;
+   align-items: center;
+   justify-content: space-around;
+   padding: 0 6px;
+   z-index: 850;
+   pointer-events: none;
+   box-shadow: 0 3px 8px rgba(0,0,0,0.8);
+   animation: peekHide 9s infinite;
+ }
+ .eye-ball {
+   width: 12px;
+   height: 8px;
+   background: #f4eedc;
+   border-radius: 50%;
+   position: relative;
+   overflow: hidden;
+   animation: eyeBlink 4.5s infinite;
+ }
+ .eye-pupil {
+   width: 5px;
+   height: 5px;
+   background: #161310;
+   border-radius: 50%;
+   position: absolute;
+   top: 1.5px;
+   left: 2px;
+   animation: eyeLook 3.2s ease-in-out infinite alternate;
+ }
+ @keyframes eyeLook {
+   0% { left: 1px; }
+   100% { left: 6px; }
+ }
+ @keyframes eyeBlink {
+   0%, 92%, 100% { transform: scaleY(1); }
+   96% { transform: scaleY(0.1); }
+ }
+ @keyframes peekHide {
+   0%, 10% { opacity: 0; transform: translateY(-6px); }
+   15%, 80% { opacity: 1; transform: translateY(0); }
+   88%, 100% { opacity: 0; transform: translateY(-6px); }
+ }
+
+ /* ИСЧЕЗАЮЩИЕ СЛЕДЫ ШАГОВ */
+ .footprint-step {
+   position: fixed;
+   width: 14px;
+   height: 24px;
+   pointer-events: none;
+   z-index: 880;
+   opacity: 0.55;
+   transition: opacity 2.6s ease-out;
+ }
+
+ /* ДЕТЕКТИВ, ХОДЯЩИЙ ПО ВСЕМУ ЭКРАНУ */
+ .detective-roamer {
+   position: fixed;
+   top: 120px;
+   left: 40px;
+   width: 56px;
+   height: 52px;
+   pointer-events: none;
+   z-index: 910;
+   transition: top 2.2s linear, left 2.2s linear;
+ }
+ .detective-flip {
    width: 100%;
    height: 100%;
-   animation: flipX 14s steps(1) infinite;
+   transition: transform 0.2s;
  }
- .detective-step {
+ .detective-bob {
    width: 100%;
    height: 100%;
-   animation: bobY 0.5s ease-in-out infinite alternate;
- }
- @keyframes walkX {
-   0% { left: -60px; }
-   48% { left: calc(100% - 5px); }
-   50% { left: calc(100% - 5px); }
-   98% { left: -60px; }
-   100% { left: -60px; }
- }
- @keyframes flipX {
-   0% { transform: scaleX(1); }
-   49% { transform: scaleX(-1); }
-   99% { transform: scaleX(1); }
+   animation: bobY 0.45s ease-in-out infinite alternate;
  }
  @keyframes bobY {
    0% { transform: translateY(0); }
    100% { transform: translateY(-3px); }
  }
+
+ .profile-bar, .folder, .modal { position: relative; z-index: 10; }
+
  .profile-bar {
-   width: 100%;
-   max-width: 480px;
-   background: #241f1b;
-   border: 1px solid #524539;
-   border-radius: 8px;
-   padding: 8px 12px;
-   margin-bottom: 18px;
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
+   width: 100%; max-width: 480px;
+   background: #241f1b; border: 1px solid #524539;
+   border-radius: 8px; padding: 8px 12px; margin-bottom: 18px;
+   display: flex; align-items: center; justify-content: space-between;
    color: #f4eedc;
  }
  .profile-left { display: flex; align-items: center; gap: 10px; }
@@ -102,7 +163,17 @@
  .sheet {
    background-color: #f4eedc;
    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 26px, #dcd3bc 27px);
-   padding: 15px 13px 20px; border-radius: 2px;
+   padding: 15px 13px 20px; border-radius: 2px; position: relative; overflow: hidden;
+ }
+ .sheet-fp {
+   position: absolute;
+   bottom: 8px;
+   right: 8px;
+   width: 74px;
+   height: 90px;
+   opacity: 0.09;
+   pointer-events: none;
+   transform: rotate(-18deg);
  }
  .header {
    display: flex; justify-content: space-between; align-items: flex-start;
@@ -132,13 +203,26 @@
    background-size: 14px 14px;
    border: 6px solid #3d2817; border-radius: 4px;
    padding: 12px 8px 16px; margin-top: 8px;
-   position: relative; min-height: 220px;
+   position: relative; min-height: 190px;
  }
  .board-note {
    background: #f7f1dc; border: 1px solid #b5a88d;
    padding: 6px 8px; font-size: 11px; font-weight: bold;
    text-align: center; margin: 0 auto 12px; width: 92%;
    box-shadow: 0 3px 6px rgba(0,0,0,0.4); position: relative; z-index: 3;
+ }
+ .empty-board-msg {
+   background: rgba(251, 247, 235, 0.92);
+   border: 1px dashed #3d2817;
+   padding: 14px 10px;
+   text-align: center;
+   font-size: 11px;
+   font-weight: bold;
+   color: #3d2817;
+   margin: 8px auto;
+   width: 90%;
+   position: relative;
+   z-index: 3;
  }
  .grid {
    display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px;
@@ -203,24 +287,50 @@
 </head>
 <body>
 
-<div class="patrol-box">
- <div class="detective-walk">
-   <div class="detective-dir">
-     <div class="detective-step">
-       <svg viewBox="0 0 72 64" width="60" height="56">
-         <polygon points="52,35 70,54 44,58" fill="rgba(255,224,102,0.3)"/>
-         <line x1="42" y1="36" x2="50" y2="33" stroke="#3d2817" stroke-width="2.5"/>
-         <circle cx="53" cy="32" r="6" fill="rgba(180,235,255,0.6)" stroke="#1e1b18" stroke-width="2"/>
-         <line x1="27" y1="45" x2="24" y2="59" stroke="#1e1b18" stroke-width="4"/>
-         <line x1="33" y1="45" x2="36" y2="59" stroke="#2c2621" stroke-width="4"/>
-         <path d="M21,25 L38,25 L43,47 L17,47 Z" fill="#bfa87e" stroke="#1e1b18" stroke-width="2"/>
-         <circle cx="30" cy="17" r="7" fill="#f4d5b8" stroke="#1e1b18" stroke-width="1.8"/>
-         <circle cx="33" cy="16" r="1.2" fill="#1e1b18"/>
-         <ellipse cx="30" cy="12" rx="13" ry="3" fill="#4a3b2c" stroke="#1e1b18" stroke-width="1.8"/>
-         <path d="M21,12 C21,5 39,5 39,12 Z" fill="#5c4938" stroke="#1e1b18" stroke-width="1.8"/>
-         <rect x="21" y="10" width="18" height="2" fill="#b82925"/>
-       </svg>
-     </div>
+<!-- ОТПЕЧАТКИ ПАЛЬЦЕВ НА ФОНЕ -->
+<div class="bg-decor" aria-hidden="true">
+ <svg class="fingerprint fp-1" viewBox="0 0 100 120">
+   <g fill="none" stroke="#d8c7a3" stroke-width="2.5" stroke-linecap="round">
+     <path d="M50,15 C28,15 15,35 15,60 C15,85 28,105 50,105 C72,105 85,85 85,60 C85,35 72,15 50,15 Z"/>
+     <path d="M50,24 C34,24 23,40 23,60 C23,80 34,96 50,96 C66,96 77,80 77,60"/>
+     <path d="M50,33 C39,33 31,45 31,60 C31,75 39,87 50,87 C61,87 69,75 69,60 C69,48 63,38 54,34"/>
+     <path d="M50,42 C44,42 39,50 39,60 C39,70 44,78 50,78 C56,78 61,70 61,60"/>
+     <path d="M50,51 C48,51 46,55 46,60 C46,66 49,70 53,68"/>
+   </g>
+ </svg>
+ <svg class="fingerprint fp-2" viewBox="0 0 100 120">
+   <g fill="none" stroke="#d8c7a3" stroke-width="2.5" stroke-linecap="round">
+     <path d="M50,15 C28,15 15,35 15,60 C15,85 28,105 50,105 C72,105 85,85 85,60"/>
+     <path d="M50,25 C34,25 24,41 24,60 C24,79 34,95 50,95 C66,95 76,79 76,60"/>
+     <path d="M50,35 C40,35 32,46 32,60 C32,74 40,85 50,85 C60,85 68,74 68,60"/>
+     <path d="M50,45 C45,45 41,52 41,60 C41,68 45,75 50,75"/>
+   </g>
+ </svg>
+</div>
+
+<!-- ПОДСМАТРИВАЮЩИЕ ГЛАЗА ИЗ ТЕМНОТЫ -->
+<div class="peeking-eyes" aria-hidden="true">
+ <div class="eye-ball"><div class="eye-pupil"></div></div>
+ <div class="eye-ball"><div class="eye-pupil"></div></div>
+</div>
+
+<!-- СЫЩИК, ХОДЯЩИЙ ПО ВСЕМУ ЭКРАНУ -->
+<div class="detective-roamer" id="detectiveRoamer" aria-hidden="true">
+ <div class="detective-flip" id="detectiveFlip">
+   <div class="detective-bob">
+     <svg viewBox="0 0 72 64" width="56" height="52">
+       <polygon points="52,35 70,54 44,58" fill="rgba(255,224,102,0.34)"/>
+       <line x1="42" y1="36" x2="50" y2="33" stroke="#3d2817" stroke-width="2.5"/>
+       <circle cx="53" cy="32" r="6" fill="rgba(180,235,255,0.65)" stroke="#1e1b18" stroke-width="2"/>
+       <line x1="27" y1="45" x2="24" y2="59" stroke="#1e1b18" stroke-width="4"/>
+       <line x1="33" y1="45" x2="36" y2="59" stroke="#2c2621" stroke-width="4"/>
+       <path d="M21,25 L38,25 L43,47 L17,47 Z" fill="#bfa87e" stroke="#1e1b18" stroke-width="2"/>
+       <circle cx="30" cy="17" r="7" fill="#f4d5b8" stroke="#1e1b18" stroke-width="1.8"/>
+       <circle cx="33" cy="16" r="1.2" fill="#1e1b18"/>
+       <ellipse cx="30" cy="12" rx="13" ry="3" fill="#4a3b2c" stroke="#1e1b18" stroke-width="1.8"/>
+       <path d="M21,12 C21,5 39,5 39,12 Z" fill="#5c4938" stroke="#1e1b18" stroke-width="1.8"/>
+       <rect x="21" y="10" width="18" height="2" fill="#b82925"/>
+     </svg>
    </div>
  </div>
 </div>
@@ -240,6 +350,16 @@
  <div class="tab">АРХИВ // @friends_detect_bot</div>
  <div class="sheet">
 
+   <!-- ОТПЕЧАТОК ПАЛЬЦА НА БУМАГЕ ДОСЬЕ -->
+   <svg class="sheet-fp" viewBox="0 0 100 120">
+     <g fill="none" stroke="#1e1b18" stroke-width="3" stroke-linecap="round">
+       <path d="M50,15 C28,15 15,35 15,60 C15,85 28,105 50,105 C72,105 85,85 85,60"/>
+       <path d="M50,26 C34,26 24,41 24,60 C24,79 34,94 50,94 C66,94 76,79 76,60"/>
+       <path d="M50,37 C40,37 33,47 33,60 C33,73 40,83 50,83 C60,83 67,73 67,60"/>
+       <path d="M50,48 C45,48 42,53 42,60 C42,67 45,72 50,72"/>
+     </g>
+   </svg>
+
    <div class="header">
      <div>
        <div style="font-size:10px;color:#524b42;" id="caseCode">ДЕЛО № 001 • АКТИВНЫЙ РОЗЫСК</div>
@@ -250,27 +370,30 @@
 
    <div id="scrHome" class="screen active">
      <p style="font-size:12px;line-height:1.4;margin-bottom:12px;">
-       Создай своё досье, скинь ссылку друзьям — каждый прошедший прикрепляется <b style="background:rgba(242,201,76,0.5);">красной нитью на доску улик</b>, и все видят результаты!
+       Создай досье на <b style="background:rgba(242,201,76,0.5);">10 вопросов</b>, скинь ссылку друзьям — каждый прошедший прикрепляется <b style="background:rgba(242,201,76,0.5);">красной нитью на доску улик</b>, и все видят общий рейтинг!
      </p>
 
-     <button type="button" class="btn btn-red" onclick="goBuilder()">🗂️ СОЗДАТЬ СВОЙ ТЕСТ (ДОСЬЕ)</button>
+     <button type="button" class="btn btn-red" onclick="goBuilder()">🗂️ СОЗДАТЬ СВОЙ ТЕСТ (10 ВОПРОСОВ)</button>
      <button type="button" class="btn btn-white" id="btnRunQuiz" onclick="goQuiz()">🔍 ПРОЙТИ ТЕКУЩЕЕ ДЕЛО</button>
 
      <div class="cork" id="homeCork">
        <div class="board-note" id="homeNote">ДОСКА ПОДОЗРЕВАЕМЫХ: ДЕЛО #001</div>
        <svg class="threads" id="homeSvg"></svg>
+       <div id="homeEmpty" class="empty-board-msg" style="display:none;">
+         Доска пока пуста. Скиньте ссылку друзьям — первый прошедший появится здесь!
+       </div>
        <div class="grid" id="homeGrid"></div>
      </div>
    </div>
 
    <div id="scrBuilder" class="screen">
-     <p style="font-size:12px;margin-bottom:10px;">Впиши свои вопросы и 4 варианта ответа. Отметь кружком правильный:</p>
+     <p style="font-size:12px;margin-bottom:10px;">Заполни 10 вопросов о себе и отметь кружком правильный ответ:</p>
      <div class="box">
        <div style="font-size:11px;font-weight:bold;margin-bottom:4px;">ТВОЁ ИМЯ / ПОЗЫВНОЙ:</div>
        <input type="text" id="authorField" placeholder="Например: Иван">
      </div>
      <div id="builderList"></div>
-     <button type="button" class="btn btn-white" onclick="addQuestion()">➕ ДОБАВИТЬ ВОПРОС</button>
+     <button type="button" class="btn btn-white" onclick="addQuestion()">➕ ДОБАВИТЬ ВОПРОС (ДО 10)</button>
      <button type="button" class="btn btn-green" onclick="saveCase()">🔏 СОХРАНИТЬ И СКИНУТЬ ДРУЗЬЯМ</button>
      <button type="button" class="btn btn-white" onclick="goHome()">← НАЗАД НА ДОСКУ УЛИК</button>
    </div>
@@ -282,7 +405,7 @@
      </div>
      <div class="bar"><div class="bar-fill" id="qBar"></div></div>
      <div class="box" style="border:1.5px solid #1e1b18;background:#faf6eb;">
-       <div style="font-size:11px;color:#b82925;font-weight:bold;margin-bottom:4px;" id="qStepLbl">УЛИКА 1</div>
+       <div style="font-size:11px;color:#b82925;font-weight:bold;margin-bottom:4px;" id="qStepLbl">УЛИКА 1 ИЗ 10</div>
        <div style="font-size:15px;font-weight:bold;" id="qTextLbl">Вопрос</div>
      </div>
      <div id="qOptions"></div>
@@ -298,6 +421,9 @@
      <div class="cork" id="resCork">
        <div class="board-note" id="resNote">ВСЕ ПРОШЕДШИЕ ЭТО ДЕЛО</div>
        <svg class="threads" id="resSvg"></svg>
+       <div id="resEmpty" class="empty-board-msg" style="display:none;">
+         Пока никто не прошёл это дело.
+       </div>
        <div class="grid" id="resGrid"></div>
      </div>
      <button type="button" class="btn btn-white" style="margin-top:12px;" onclick="goHome()">← НА ГЛАВНУЮ</button>
@@ -309,7 +435,7 @@
 <div class="modal" id="profModal">
  <div class="modal-box">
    <div style="font-size:15px;font-weight:bold;margin-bottom:8px;">КАРТОЧКА АГЕНТА</div>
-   <p style="font-size:12px;margin-bottom:10px;">Введите ваше имя или @ник для отображения на доске улик:</p>
+   <p style="font-size:12px;margin-bottom:10px;">Введите ваше имя или @ник для отображения в общем рейтинге:</p>
    <input type="text" id="profInput" placeholder="Ваше имя" style="margin-bottom:10px;">
    <button type="button" class="btn btn-green" onclick="saveProfileManual()">СОХРАНИТЬ</button>
    <button type="button" class="btn btn-white" onclick="closeProfileModal()">ЗАКРЫТЬ</button>
@@ -317,20 +443,39 @@
 </div>
 
 <script>
+// =========================================================================
+// НАСТРОЙКИ ОБЩЕГО ОБЛАЧНОГО РЕЙТИНГА (SUPABASE)
+// Вставьте сюда ваши SUPABASE_URL и SUPABASE_ANON_KEY, чтобы рейтинг видели ВСЕ
+// =========================================================================
+var SUPABASE_URL = '';
+var SUPABASE_ANON_KEY = '';
 var BOT_USER = 'friends_detect_bot';
+
 var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
-var user = { name: 'Агент 007', sub: '@friends_detect_bot', photo: '' };
+var user = { name: 'Агент', sub: '@friends_detect_bot', photo: '' };
+
+// 10 БАЗОВЫХ ВОПРОСОВ ПО УМОЛЧАНИЮ
+var DEFAULT_10_QUESTIONS = [
+ { q: 'Что я выберу вечером в пятницу?', options: ['Спать в 21:00', 'Гулять до утра', 'Сериал и вкусная еда', 'Уеду за город'], correct: 2 },
+ { q: 'Моя главная слабость?', options: ['Ночной дожор', 'Постоянно опаздываю', 'Спонтанные покупки', 'Не умею говорить нет'], correct: 0 },
+ { q: 'На что потрачу первый миллион?', options: ['Машина и техника', 'Свой бизнес', 'Путешествия', 'Спрячу в сейф'], correct: 1 },
+ { q: 'Какой напиток я выберу чаще всего?', options: ['Крепкий кофе', 'Чай с лимоном', 'Энергетик / Газировка', 'Обычная вода'], correct: 0 },
+ { q: 'Моя суперспособность в компании?', options: ['Травить шутки', 'Всех мирить и слушать', 'Придумывать авантюры', 'Вовремя исчезать'], correct: 2 },
+ { q: 'Что меня бесит больше всего?', options: ['Ложь и лицемерие', 'Медленный интернет', 'Когда меня перебивают', 'Ранний подъём'], correct: 0 },
+ { q: 'Идеальный отпуск для меня — это...', options: ['Пляж и море', 'Горы и походы', 'Новый мегаполис', 'Дома под пледом'], correct: 2 },
+ { q: 'Какой жанр фильмов или игр мне ближе?', options: ['Детективы и триллеры', 'Комедии', 'Фантастика и экшн', 'Ужасы'], correct: 0 },
+ { q: 'Как я веду себя в стрессовой ситуации?', options: ['Холодно и расчётливо', 'Начинаю паниковать', 'Отшучиваюсь', 'Сразу иду спать'], correct: 0 },
+ { q: 'Главное качество, которое я ценю в друзьях?', options: ['Верность и надёжность', 'Чувство юмора', 'Щедрость', 'Общие интересы'], correct: 0 }
+];
+
 var activeCase = {
  id: '001',
- author: 'Агента 007',
- questions: [
-   { q: 'Что я выберу вечером в пятницу?', options: ['Спать в 21:00', 'Гулять до утра', 'Сериал и вкусная еда', 'Уеду за город'], correct: 2 },
-   { q: 'Моя главная слабость?', options: ['Ночной дожор', 'Постоянно опаздываю', 'Спонтанные покупки', 'Не умею говорить нет'], correct: 0 },
-   { q: 'На что потрачу первый миллион?', options: ['Машина и техника', 'Свой бизнес', 'Путешествия', 'Спрячу в сейф'], correct: 1 }
- ]
+ author: 'Агента',
+ questions: JSON.parse(JSON.stringify(DEFAULT_10_QUESTIONS))
 };
+
 var draft = [];
 var step = 0;
 var rightCnt = 0;
@@ -347,9 +492,69 @@ function showScr(id) {
  window.scrollTo(0, 0);
 }
 
+// =========================================================================
+// ПАТРУЛИРОВАНИЕ ДЕТЕКТИВА ПО ВСЕМУ ЭКРАНУ + ИСЧЕЗАЮЩИЕ СЛЕДЫ ШАГОВ
+// =========================================================================
+var detPos = { x: 40, y: 140 };
+var stepSide = 1;
+
+function spawnFootprint(x, y, angleDeg) {
+ var fp = document.createElement('div');
+ fp.className = 'footprint-step';
+ fp.style.left = x + 'px';
+ fp.style.top = y + 'px';
+ fp.style.transform = 'rotate(' + angleDeg + 'deg)';
+ fp.innerHTML =
+   '<svg viewBox="0 0 20 36" width="14" height="24">' +
+     '<ellipse cx="10" cy="12" rx="6" ry="10" fill="#d8c7a3"/>' +
+     '<ellipse cx="10" cy="28" rx="4.5" ry="5" fill="#d8c7a3"/>' +
+   '</svg>';
+ document.body.appendChild(fp);
+
+ setTimeout(function() { fp.style.opacity = '0'; }, 100);
+ setTimeout(function() { if (fp.parentNode) fp.parentNode.removeChild(fp); }, 2800);
+}
+
+function startDetectiveRoam() {
+ var roamer = document.getElementById('detectiveRoamer');
+ var flipper = document.getElementById('detectiveFlip');
+
+ setInterval(function() {
+   var maxW = Math.max(120, window.innerWidth - 70);
+   var maxH = Math.max(200, window.innerHeight - 80);
+   var nextX = Math.floor(15 + Math.random() * (maxW - 15));
+   var nextY = Math.floor(70 + Math.random() * (maxH - 70));
+
+   var dx = nextX - detPos.x;
+   var dy = nextY - detPos.y;
+   flipper.style.transform = (dx >= 0) ? 'scaleX(1)' : 'scaleX(-1)';
+
+   var angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+   // Оставляем 3 исчезающих следа по пути движения
+   for (var s = 1; s <= 3; s++) {
+     (function(k) {
+       setTimeout(function() {
+         stepSide = -stepSide;
+         var px = detPos.x + (dx * (k / 3)) + (stepSide * 5);
+         var py = detPos.y + (dy * (k / 3)) + 36;
+         spawnFootprint(px, py, angle);
+       }, k * 550);
+     })(s);
+   }
+
+   detPos.x = nextX;
+   detPos.y = nextY;
+   roamer.style.left = nextX + 'px';
+   roamer.style.top = nextY + 'px';
+ }, 2400);
+}
+
+// =========================================================================
+// ПОЛЬЗОВАТЕЛЬ TELEGRAM
+// =========================================================================
 function initUser() {
  try {
-   var s = localStorage.getItem('dd_u_v4');
+   var s = localStorage.getItem('dd_u_v5');
    if (s) user = JSON.parse(s);
  } catch (e) {}
  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
@@ -357,7 +562,7 @@ function initUser() {
    user.name = (u.first_name || '') + (u.last_name ? ' ' + u.last_name : '');
    user.sub = u.username ? '@' + u.username : 'ID: ' + u.id;
    user.photo = u.photo_url || '';
-   try { localStorage.setItem('dd_u_v4', JSON.stringify(user)); } catch (e) {}
+   try { localStorage.setItem('dd_u_v5', JSON.stringify(user)); } catch (e) {}
  }
  document.getElementById('uName').textContent = user.name || 'Агент';
  document.getElementById('uSub').textContent = user.sub || '@friends_detect_bot';
@@ -366,19 +571,41 @@ function initUser() {
  else av.textContent = (user.name ? user.name[0] : '🕵️').toUpperCase();
 }
 
-function encodeCase(obj) {
+// =========================================================================
+// УПАКОВКА 10 ВОПРОСОВ В ССЫЛКУ И ОБЛАЧНАЯ БАЗА (SUPABASE / КВ-ХРАНИЛИЩЕ)
+// =========================================================================
+function packCase(obj) {
+ // Компактная упаковка для длинного теста на 10 вопросов
+ var compact = {
+   i: obj.id,
+   a: obj.author,
+   q: obj.questions.map(function(item) {
+     return [item.q, item.options[0], item.options[1], item.options[2], item.options[3], item.correct];
+   })
+ };
  try {
-   var str = JSON.stringify(obj);
+   var str = JSON.stringify(compact);
    return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  } catch (e) { return ''; }
 }
 
-function decodeCase(p) {
+function unpackCase(p) {
  try {
    var b = p.replace(/-/g,'+').replace(/_/g,'/');
    while (b.length % 4) b += '=';
-   return JSON.parse(decodeURIComponent(escape(atob(b))));
- } catch (e) { return null; }
+   var parsed = JSON.parse(decodeURIComponent(escape(atob(b))));
+   if (parsed && parsed.q && parsed.q.length) {
+     return {
+       id: parsed.i || '001',
+       author: parsed.a || 'Агента',
+       questions: parsed.q.map(function(arr) {
+         return { q: arr[0], options: [arr[1], arr[2], arr[3], arr[4]], correct: arr[5] || 0 };
+       })
+     };
+   }
+   if (parsed && parsed.questions) return parsed;
+ } catch (e) {}
+ return null;
 }
 
 function loadCase() {
@@ -390,42 +617,116 @@ function loadCase() {
    if (m) sp = decodeURIComponent(m[1]);
  }
  if (sp) {
-   var dec = decodeCase(sp);
+   var dec = unpackCase(sp);
    if (dec && dec.questions && dec.questions.length) {
      activeCase = dec;
-     try { localStorage.setItem('dd_c_v4', JSON.stringify(activeCase)); } catch (e) {}
+     try { localStorage.setItem('dd_c_v5', JSON.stringify(activeCase)); } catch (e) {}
      return;
    }
  }
  try {
-   var sc = localStorage.getItem('dd_c_v4');
+   var sc = localStorage.getItem('dd_c_v5');
    if (sc) activeCase = JSON.parse(sc);
  } catch (e) {}
 }
 
-function getResults(cid) {
+// ОБЩИЙ РЕЙТИНГ ДЛЯ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ (БЕЗ ФЕЙКОВЫХ ПРИМЕРОВ)
+async function getGlobalResults(cid) {
+ // 1. Если подключен Supabase — берём общий список всех пользователей из облака
+ if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+   try {
+     var res = await fetch(
+       SUPABASE_URL + '/rest/v1/detective_results?case_id=eq.' + encodeURIComponent(cid) + '&order=score.desc',
+       {
+         headers: {
+           'apikey': SUPABASE_ANON_KEY,
+           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+         }
+       }
+     );
+     if (res.ok) {
+       var rows = await res.json();
+       return rows.map(function(r) {
+         return { name: r.player_name, score: r.score, verdict: r.verdict, photo: r.photo || '' };
+       });
+     }
+   } catch (e) {}
+ }
+
+ // 2. Резервное облачное хранилище (kvdb.io) для синхронизации между устройствами без настройки
  try {
-   var r = localStorage.getItem('dd_r_v4_' + cid);
+   var kvRes = await fetch('https://kvdb.io/A2k9mP7xQwL4nZ8vR1tY3b/dd_case_' + encodeURIComponent(cid));
+   if (kvRes.ok) {
+     var kvData = await kvRes.json();
+     if (Array.isArray(kvData)) {
+       try { localStorage.setItem('dd_r_v5_' + cid, JSON.stringify(kvData)); } catch (e) {}
+       return kvData;
+     }
+   }
+ } catch (e) {}
+
+ // 3. Локальный кэш (пустой массив по умолчанию, никаких несуществующих людей)
+ try {
+   var r = localStorage.getItem('dd_r_v5_' + cid);
    if (r) return JSON.parse(r);
  } catch (e) {}
- return [
-   { name: 'Макс (Пример)', score: 100, verdict: 'СВОЙ ЧЕЛОВЕК', photo: '' },
-   { name: 'Алина (Пример)', score: 67, verdict: 'ПОД НАБЛЮДЕНИЕМ', photo: '' }
- ];
+ return [];
 }
 
-function addResult(cid, rec) {
- var list = getResults(cid).filter(function(x) { return x.name !== rec.name; });
+async function saveGlobalResult(cid, rec) {
+ var currentList = await getGlobalResults(cid);
+ var list = currentList.filter(function(x) { return x.name !== rec.name; });
  list.push(rec);
  list.sort(function(a, b) { return b.score - a.score; });
- try { localStorage.setItem('dd_r_v4_' + cid, JSON.stringify(list)); } catch (e) {}
+
+ try { localStorage.setItem('dd_r_v5_' + cid, JSON.stringify(list)); } catch (e) {}
+
+ if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+   try {
+     await fetch(SUPABASE_URL + '/rest/v1/detective_results', {
+       method: 'POST',
+       headers: {
+         'apikey': SUPABASE_ANON_KEY,
+         'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+         'Content-Type': 'application/json',
+         'Prefer': 'return=minimal'
+       },
+       body: JSON.stringify({
+         case_id: cid,
+         player_name: rec.name,
+         score: rec.score,
+         verdict: rec.verdict,
+         photo: rec.photo || ''
+       })
+     });
+   } catch (e) {}
+ }
+
+ // Синхронизация в публичный общий реестр дела, чтобы видели все друзья
+ try {
+   await fetch('https://kvdb.io/A2k9mP7xQwL4nZ8vR1tY3b/dd_case_' + encodeURIComponent(cid), {
+     method: 'POST',
+     body: JSON.stringify(list)
+   });
+ } catch (e) {}
 }
 
-function renderBoard(gridId, svgId, corkId, noteId) {
- document.getElementById(noteId).textContent = 'ДОСКА УЛИК: ДЕЛО #' + activeCase.id + ' (' + activeCase.author + ')';
- var list = getResults(activeCase.id);
+async function renderBoard(gridId, svgId, corkId, noteId, emptyId) {
+ document.getElementById(noteId).textContent = 'ОБЩИЙ РЕЙТИНГ: ДЕЛО #' + activeCase.id + ' (' + activeCase.author + ')';
+ var list = await getGlobalResults(activeCase.id);
  var grid = document.getElementById(gridId);
+ var emptyEl = document.getElementById(emptyId);
+ var svg = document.getElementById(svgId);
+
  grid.innerHTML = '';
+ svg.innerHTML = '';
+
+ if (!list || list.length === 0) {
+   emptyEl.style.display = 'block';
+   return;
+ }
+ emptyEl.style.display = 'none';
+
  for (var i = 0; i < list.length; i++) {
    var it = list[i];
    var hi = it.score >= 75;
@@ -438,8 +739,8 @@ function renderBoard(gridId, svgId, corkId, noteId) {
      '<div style="display:inline-block;border:1.5px solid ' + (hi ? '#1e6b38' : '#b82925') + ';color:' + (hi ? '#1e6b38' : '#b82925') + ';font-size:8px;font-weight:bold;padding:1px 4px;">' + esc(it.verdict) + '</div>';
    grid.appendChild(c);
  }
+
  setTimeout(function() {
-   var svg = document.getElementById(svgId);
    var cork = document.getElementById(corkId);
    var cards = grid.querySelectorAll('.card');
    svg.innerHTML = '';
@@ -461,14 +762,18 @@ function renderBoard(gridId, svgId, corkId, noteId) {
 }
 
 function goHome() {
- document.getElementById('caseCode').textContent = 'ДЕЛО № ' + activeCase.id + ' • АКТИВНЫЙ РОЗЫСК';
+ document.getElementById('caseCode').textContent = 'ДЕЛО № ' + activeCase.id + ' • ' + activeCase.questions.length + ' УЛИК';
  document.getElementById('btnRunQuiz').textContent = '🔍 ПРОЙТИ ДЕЛО (' + activeCase.author + ')';
- renderBoard('homeGrid', 'homeSvg', 'homeCork', 'homeNote');
+ renderBoard('homeGrid', 'homeSvg', 'homeCork', 'homeNote', 'homeEmpty');
  showScr('scrHome');
 }
 
 function goBuilder() {
  draft = JSON.parse(JSON.stringify(activeCase.questions));
+ while (draft.length < 10) {
+   var def = DEFAULT_10_QUESTIONS[draft.length] || { q: '', options: ['', '', '', ''], correct: 0 };
+   draft.push(JSON.parse(JSON.stringify(def)));
+ }
  document.getElementById('authorField').value = user.name;
  drawBuilder();
  showScr('scrBuilder');
@@ -481,7 +786,7 @@ function drawBuilder() {
    var q = draft[i];
    var div = document.createElement('div');
    div.className = 'box';
-   var h = '<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b style="font-size:11px;color:#b82925;">ВОПРОС №' + (i+1) + '</b>';
+   var h = '<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b style="font-size:11px;color:#b82925;">ВОПРОС №' + (i+1) + ' ИЗ 10</b>';
    if (draft.length > 1) h += '<span style="font-size:11px;text-decoration:underline;cursor:pointer;" onclick="delQ(' + i + ')">Удалить</span>';
    h += '</div>';
    h += '<input type="text" value="' + esc(q.q) + '" placeholder="Ваш вопрос..." oninput="draft[' + i + '].q=this.value" style="font-weight:bold;">';
@@ -497,7 +802,7 @@ function drawBuilder() {
 }
 
 function addQuestion() {
- if (draft.length >= 6) { alert('Максимум 6 вопросов!'); return; }
+ if (draft.length >= 10) { alert('Уже добавлено максимум 10 вопросов!'); return; }
  draft.push({ q: '', options: ['', '', '', ''], correct: 0 });
  drawBuilder();
 }
@@ -517,8 +822,8 @@ function saveCase() {
    }
  }
  if (!valid.length) { alert('Заполните хотя бы один вопрос и все 4 варианта!'); return; }
- activeCase = { id: String(Math.floor(100 + Math.random() * 899)), author: au, questions: valid };
- try { localStorage.setItem('dd_c_v4', JSON.stringify(activeCase)); } catch (e) {}
+ activeCase = { id: String(Math.floor(1000 + Math.random() * 8999)), author: au, questions: valid };
+ try { localStorage.setItem('dd_c_v5', JSON.stringify(activeCase)); } catch (e) {}
  goHome();
  shareLink();
 }
@@ -570,10 +875,10 @@ function pickAns(idx, el) {
    step++;
    if (step < activeCase.questions.length) drawQuestion();
    else finishQuiz();
- }, 700);
+ }, 650);
 }
 
-function finishQuiz() {
+async function finishQuiz() {
  var tot = activeCase.questions.length;
  var score = Math.round((rightCnt / tot) * 100);
  var vb = document.getElementById('vBox');
@@ -584,15 +889,16 @@ function finishQuiz() {
  else { verd = 'ПРОВАЛ ДОПРОСА'; }
  document.getElementById('vTitle').textContent = verd;
  document.getElementById('vSub').textContent = 'СОВПАДЕНИЕ: ' + score + '% (' + rightCnt + '/' + tot + ')';
- addResult(activeCase.id, { name: user.name, score: score, verdict: verd, photo: user.photo });
+
+ await saveGlobalResult(activeCase.id, { name: user.name, score: score, verdict: verd, photo: user.photo });
  showScr('scrResult');
- renderBoard('resGrid', 'resSvg', 'resCork', 'resNote');
+ renderBoard('resGrid', 'resSvg', 'resCork', 'resNote', 'resEmpty');
 }
 
 function shareLink() {
- var code = encodeCase(activeCase);
+ var code = packCase(activeCase);
  var url = 'https://t.me/' + BOT_USER + '?startapp=' + code;
- var txt = '🕵️‍♂️ Дело №' + activeCase.id + ' от ' + activeCase.author + '! Пройди допрос на Детекторе Дружбы:';
+ var txt = '🕵️‍♂️ Дело №' + activeCase.id + ' от ' + activeCase.author + ' (10 вопросов)! Пройди допрос на Детекторе Дружбы и попади в общий рейтинг:';
  if (tg && tg.openTelegramLink) {
    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt));
  } else {
@@ -613,7 +919,7 @@ function saveProfileManual() {
  var v = document.getElementById('profInput').value.trim();
  if (v) {
    user.name = v;
-   try { localStorage.setItem('dd_u_v4', JSON.stringify(user)); } catch (e) {}
+   try { localStorage.setItem('dd_u_v5', JSON.stringify(user)); } catch (e) {}
    initUser();
  }
  closeProfileModal();
@@ -622,6 +928,7 @@ function saveProfileManual() {
 initUser();
 loadCase();
 goHome();
+startDetectiveRoam();
 </script>
 </body>
 </html>
