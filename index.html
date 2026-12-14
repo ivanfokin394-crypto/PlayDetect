@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ДЕЛО №00-X: ДЕТЕКТИВНОЕ ДОСЬЕ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+ :root {
+   --bg-desk: #161412;
+   --folder-manila: #d8c7a3;
+   --folder-dark: #bfa87e;
+   --paper-sheet: #f4eedc;
+   --paper-lines: #dcd3bc;
+   --ink-black: #1e1b18;
+   --ink-faded: #524b42;
+   --stamp-red: #b82925;
+   --stamp-green: #1e6b38;
+   --marker-yellow: rgba(242, 201, 76, 0.45);
+   --font-typewriter: 'Courier New', Courier, monospace;
+ }
+
+ * {
+   box-sizing: border-box;
+   margin: 0;
+   padding: 0;
+   -webkit-tap-highlight-color: transparent;
+ }
+
+ body {
+   background-color: var(--bg-desk);
+   background-image:
+     radial-gradient(circle at 50% 20%, #2a2520 0%, #12100e 100%);
+   color: var(--ink-black);
+   font-family: var(--font-typewriter);
+   min-height: 100vh;
+   padding: 12px;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   overflow-x: hidden;
+ }
+
+ .folder-wrapper {
+   width: 100%;
+   max-width: 480px;
+   background: var(--folder-manila);
+   border-radius: 6px 14px 6px 6px;
+   padding: 10px;
+   box-shadow: 0 14px 35px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.4);
+   position: relative;
+   margin-top: 18px;
+   border: 1px solid #9e8860;
+ }
+
+ .folder-tab {
+   position: absolute;
+   top: -18px;
+   left: 0;
+   background: var(--folder-manila);
+   padding: 3px 16px 2px 12px;
+   border-radius: 6px 10px 0 0;
+   font-size: 11px;
+   font-weight: bold;
+   letter-spacing: 1px;
+   color: var(--ink-black);
+   border-top: 1px solid #9e8860;
+   border-left: 1px solid #9e8860;
+   border-right: 1px solid #9e8860;
+   box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
+ }
+
+ .dossier-sheet {
+   background-color: var(--paper-sheet);
+   background-image: repeating-linear-gradient(
+     to bottom,
+     transparent 0px,
+     transparent 27px,
+     var(--paper-lines) 28px
+   );
+   padding: 18px 16px 22px;
+   border-radius: 2px;
+   box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+   position: relative;
+   min-height: 82vh;
+ }
+
+ .paperclip {
+   position: absolute;
+   top: -12px;
+   right: 22px;
+   width: 14px;
+   height: 38px;
+   border: 3px solid #7a7d80;
+   border-radius: 8px;
+   background: transparent;
+   transform: rotate(6deg);
+   box-shadow: 1px 2px 3px rgba(0,0,0,0.4);
+   z-index: 10;
+ }
+
+ .top-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: flex-start;
+   border-bottom: 2px solid var(--ink-black);
+   padding-bottom: 10px;
+   margin-bottom: 14px;
+ }
+
+ .case-meta {
+   font-size: 11px;
+   line-height: 1.4;
+   color: var(--ink-faded);
+ }
+
+ .case-title {
+   font-size: 18px;
+   font-weight: 900;
+   text-transform: uppercase;
+   letter-spacing: 0.5px;
+   color: var(--ink-black);
+   margin-top: 2px;
+ }
+
+ .stamp-badge {
+   border: 2.5px solid var(--stamp-red);
+   color: var(--stamp-red);
+   font-weight: 900;
+   font-size: 11px;
+   padding: 3px 7px;
+   text-transform: uppercase;
+   letter-spacing: 1px;
+   transform: rotate(-7deg);
+   opacity: 0.88;
+   user-select: none;
+   white-space: nowrap;
+ }
+
+ .stamp-badge.green {
+   border-color: var(--stamp-green);
+   color: var(--stamp-green);
+ }
+
+ .screen {
+   display: none;
+   animation: fadeIn 0.25s ease-out;
+ }
+ .screen.active {
+   display: block;
+ }
+
+ @keyframes fadeIn {
+   from { opacity: 0; transform: translateY(4px); }
+   to { opacity: 1; transform: translateY(0); }
+ }
+
+ .photo-card {
+   display: flex;
+   gap: 12px;
+   background: #ebe3ce;
+   border: 1px dashed #8a7f6d;
+   padding: 10px;
+   margin-bottom: 14px;
+   align-items: center;
+ }
+
+ .mugshot {
+   width: 64px;
+   height: 76px;
+   background: #2b2825;
+   border: 3px solid #fff;
+   box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   color: #d8c7a3;
+   font-size: 24px;
+   font-weight: bold;
+   position: relative;
+   flex-shrink: 0;
+ }
+
+ .mugshot-lines {
+   position: absolute;
+   inset: 0;
+   background: repeating-linear-gradient(to bottom, transparent 0, transparent 9px, rgba(255,255,255,0.15) 10px);
+ }
+
+ .mugshot-id {
+   font-size: 8px;
+   background: #fff;
+   color: #000;
+   padding: 1px 3px;
+   margin-top: 6px;
+   font-weight: bold;
+ }
+
+ .type-text {
+   font-size: 13px;
+   line-height: 1.45;
+   margin-bottom: 12px;
+ }
+
+ .highlight {
+   background: var(--marker-yellow);
+   padding: 0 3px;
+   font-weight: bold;
+ }
+
+ .btn-detective {
+   width: 100%;
+   background: var(--ink-black);
+   color: var(--paper-sheet);
+   border: 2px solid var(--ink-black);
+   padding: 12px 14px;
+   font-family: var(--font-typewriter);
+   font-size: 13px;
+   font-weight: bold;
+   text-transform: uppercase;
+   letter-spacing: 0.8px;
+   cursor: pointer;
+   margin-bottom: 10px;
+   transition: transform 0.1s, background 0.15s;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+ }
+
+ .btn-detective:active {
+   transform: scale(0.98);
+ }
+
+ .btn-outline {
+   background: transparent;
+   color: var(--ink-black);
+   border: 1.5px solid var(--ink-black);
+ }
+
+ .btn-red {
+   background: var(--stamp-red);
+   border-color: var(--stamp-red);
+   color: #fff;
+ }
+
+ .field-group {
+   margin-bottom: 14px;
+   background: rgba(255, 255, 255, 0.45);
+   border: 1px solid #b8ad96;
+   padding: 10px;
+ }
+
+ .field-label {
+   font-size: 11px;
+   font-weight: bold;
+   text-transform: uppercase;
+   color: var(--ink-faded);
+   margin-bottom: 5px;
+   display: block;
+ }
+
+ input[type="text"], textarea {
+   width: 100%;
+   background: #fcf9f0;
+   border: 1px solid #8a7f6d;
+   border-bottom: 2px solid var(--ink-black);
+   padding: 8px 10px;
+   font-family: var(--font-typewriter);
+   font-size: 13px;
+   color: var(--ink-black);
+   outline: none;
+ }
+
+ input[type="text"]:focus {
+   background: #fff;
+   border-color: var(--stamp-red);
+ }
+
+ .option-edit-row {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-top: 6px;
+ }
+
+ .radio-stamp {
+   width: 22px;
+   height: 22px;
+   accent-color: var(--stamp-green);
+   cursor: pointer;
+   flex-shrink: 0;
+ }
+
+ .question-box {
+   border: 1.5px solid var(--ink-black);
+   background: #faf6eb;
+   padding: 12px;
+   margin-bottom: 14px;
+   position: relative;
+ }
+
+ .q-number {
+   font-size: 11px;
+   font-weight: bold;
+   color: var(--stamp-red);
+   text-transform: uppercase;
+   margin-bottom: 4px;
+ }
+
+ .q-text {
+   font-size: 15px;
+   font-weight: bold;
+   line-height: 1.4;
+ }
+
+ .answer-btn {
+   width: 100%;
+   text-align: left;
+   background: #fffdf7;
+   border: 1.5px solid #6e6558;
+   padding: 11px 12px;
+   margin-bottom: 8px;
+   font-family: var(--font-typewriter);
+   font-size: 13px;
+   font-weight: bold;
+   color: var(--ink-black);
+   cursor: pointer;
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   transition: all 0.15s;
+ }
+
+ .answer-btn.correct {
+   background: #d5ebd9;
+   border-color: var(--stamp-green);
+   color: var(--stamp-green);
+ }
+
+ .answer-btn.wrong {
+   background: #f5d6d5;
+   border-color: var(--stamp-red);
+   color: var(--stamp-red);
+   text-decoration: line-through;
+ }
+
+ .polygraph-bar {
+   height: 10px;
+   background: #d6ccb6;
+   border: 1px solid var(--ink-black);
+   margin-bottom: 14px;
+   overflow: hidden;
+ }
+
+ .polygraph-fill {
+   height: 100%;
+   width: 0%;
+   background: var(--stamp-green);
+   transition: width 0.3s ease, background 0.3s ease;
+ }
+
+ .verdict-stamp-box {
+   border: 4px double var(--stamp-red);
+   color: var(--stamp-red);
+   padding: 10px;
+   text-align: center;
+   transform: rotate(-2deg);
+   margin: 12px 0 16px;
+   background: rgba(184, 41, 37, 0.05);
+ }
+
+ .verdict-stamp-box.trusted {
+   border-color: var(--stamp-green);
+   color: var(--stamp-green);
+   background: rgba(30, 107, 56, 0.06);
+ }
+
+ .verdict-title {
+   font-size: 18px;
+   font-weight: 900;
+   letter-spacing: 1.5px;
+   text-transform: uppercase;
+ }
+
+ .verdict-sub {
+   font-size: 12px;
+   margin-top: 4px;
+   font-weight: bold;
+ }
+
+ .leaderboard-table {
+   width: 100%;
+   border-collapse: collapse;
+   margin-top: 8px;
+   font-size: 12px;
+ }
+
+ .leaderboard-table th {
+   text-align: left;
+   border-bottom: 2px solid var(--ink-black);
+   padding: 5px 4px;
+   font-size: 10px;
+   text-transform: uppercase;
+   color: var(--ink-faded);
+ }
+
+ .leaderboard-table td {
+   padding: 7px 4px;
+   border-bottom: 1px dashed #9e937e;
+ }
+
+ .rank-tag {
+   font-weight: 900;
+ }
+
+ .redacted {
+   background: var(--ink-black);
+   color: var(--ink-black);
+   padding: 0 6px;
+   user-select: none;
+   cursor: pointer;
+   border-radius: 2px;
+ }
+
+ .redacted.revealed {
+   background: var(--marker-yellow);
+   color: var(--ink-black);
+ }
+
+ .modal-overlay {
+   display: none;
+   position: fixed;
+   inset: 0;
+   background: rgba(10, 9, 8, 0.82);
+   z-index: 100;
+   align-items: center;
+   justify-content: center;
+   padding: 16px;
+ }
+ .modal-overlay.active {
+   display: flex;
+ }
+
+ .modal-card {
+   background: var(--paper-sheet);
+   border: 2px solid var(--ink-black);
+   max-width: 400px;
+   width: 100%;
+   padding: 18px;
+   box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+ }
+</style>
+</head>
+<body>
+
+<div class="folder-wrapper">
+ <div class="folder-tab">АРХИВ ОТДЕЛА РАССЛЕДОВАНИЙ // ФОРМА 4-Б</div>
+ <div class="dossier-sheet">
+   <div class="paperclip"></div>
+
+   <div class="top-header">
+     <div>
+       <div class="case-meta" id="caseCode">ДЕЛО № 849-А • СОВЕРШЕННО СЕКРЕТНО</div>
+       <div class="case-title" id="headerTitle">ДЕТЕКТОР ДРУЖБЫ</div>
+     </div>
+     <div class="stamp-badge" id="topStamp">ДЛЯ СЛУЖЕБНОГО ПОЛЬЗОВАНИЯ</div>
+   </div>
+
+   <!-- ЭКРАН 1: ГЛАВНАЯ / ПРИЕМНАЯ ОТДЕЛА -->
+   <div id="screenHome" class="screen active">
+     <div class="photo-card">
+       <div class="mugshot">
+         <div class="mugshot-lines"></div>
+         🕵️‍♂️
+         <div class="mugshot-id" id="userBadgeId">АГЕНТ #01</div>
+       </div>
+       <div style="font-size: 12px; line-height: 1.4;">
+         <strong>ОБЪЕКТ:</strong> <span id="tgUserName">Неизвестный детектив</span><br>
+         <strong>ДОПУСК:</strong> Уровень «Следователь»<br>
+         <strong>СТАТУС:</strong> <span class="highlight">Готов к допросу</span>
+       </div>
+     </div>
+
+     <p class="type-text">
+       Составьте личное <span class="highlight">секретное досье</span> из 5 контрольных вопросов о себе. Отправьте ссылку друзьям — система проверит их на детекторе лжи и занесёт в <strong>общий реестр подозреваемых</strong>.
+     </p>
+
+     <button class="btn-detective" onclick="openBuilder()">
+       🗂️ ЗАВЕСТИ НОВОЕ ДОСЬЕ (СОЗДАТЬ ТЕСТ)
+     </button>
+
+     <button class="btn-detective btn-outline" onclick="startDemoInterrogation()">
+       🔍 ПРОЙТИ ТЕСТОВОЕ ДЕЛО (ДЕМО ДОПРОС)
+     </button>
+
+     <div style="margin-top: 16px; border-top: 1.5px solid var(--ink-black); padding-top: 10px;">
+       <div style="display:flex; justify-content:space-between; align-items:center;">
+         <span class="field-label" style="margin:0;">📋 ОБЩИЙ РЕЙТИНГ ПОСЛЕДНЕГО ДЕЛА:</span>
+         <span style="font-size:10px; color:var(--stamp-red); font-weight:bold;">● LIVE БАЗА</span>
+       </div>
+       <table class="leaderboard-table" id="homeLeaderboard">
+         <thead>
+           <tr>
+             <th>№</th>
+             <th>Фигурант</th>
+             <th>Вердикт</th>
+             <th>Точность</th>
+           </tr>
+         </thead>
+         <tbody></tbody>
+       </table>
+     </div>
+   </div>
+
+   <!-- ЭКРАН 2: КОНСТРУКТОР ДОСЬЕ (СВОИ ВОПРОСЫ И ОТВЕТЫ) -->
+   <div id="screenBuilder" class="screen">
+     <p class="type-text" style="font-size: 12px;">
+       Впишите свои вопросы и 4 варианта ответа. Отметьте кружком <span class="highlight">истинный факт</span> — по нему будет сверяться детектор.
+     </p>
+
+     <div class="field-group">
+       <label class="field-label">Позывной / Имя автора досье:</label>
+       <input type="text" id="authorInput" placeholder="Например: Агент Иван">
+     </div>
+
+     <div id="builderQuestionsContainer"></div>
+
+     <button class="btn-detective btn-outline" onclick="addNewQuestionSlot()">
+       ➕ ДОБАВИТЬ ЕЩЁ ОДИН ВОПРОС В ДЕЛО
+     </button>
+
+     <button class="btn-detective btn-red" onclick="saveAndPublishDossier()">
+       🔏 ЗАПЕЧАТАТЬ ДОСЬЕ И ПОЛУЧИТЬ ССЫЛКУ
+     </button>
+
+     <button class="btn-detective btn-outline" onclick="showScreen('screenHome')">
+       ← ВЕРНУТЬСЯ В АРХИВ
+     </button>
+   </div>
+
+   <!-- ЭКРАН 3: ДОПРОС (ПРОХОЖДЕНИЕ ТЕСТА) -->
+   <div id="screenQuiz" class="screen">
+     <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; margin-bottom:4px;">
+       <span id="interrogationSubject">ДОПРОС ПО ДЕЛУ: АВТОР</span>
+       <span id="trustPercentLabel">ДОВЕРИЕ: 0%</span>
+     </div>
+     <div class="polygraph-bar">
+       <div class="polygraph-fill" id="polygraphFill"></div>
+     </div>
+
+     <div class="question-box">
+       <div class="q-number" id="quizStepLabel">УЛИКА № 1 ИЗ 5</div>
+       <div class="q-text" id="quizQuestionText">Текст вопроса...</div>
+     </div>
+
+     <div id="quizOptionsContainer"></div>
+
+     <div style="font-size: 11px; color: var(--ink-faded); text-align: center; margin-top: 10px;">
+       ⚠️ Внимание: каждая ошибка фиксируется в протоколе.
+     </div>
+   </div>
+
+   <!-- ЭКРАН 4: ФИНАЛЬНЫЙ ВЕРДИКТ И ОБЩИЙ РЕЙТИНГ -->
+   <div id="screenResult" class="screen">
+     <div class="verdict-stamp-box" id="verdictBox">
+       <div class="verdict-title" id="verdictTitle">ДЕЛО ЗАКРЫТО</div>
+       <div class="verdict-sub" id="verdictSub">СОВПАДЕНИЕ ПОКАЗАНИЙ: 80%</div>
+     </div>
+
+     <p class="type-text" id="verdictComment" style="font-size: 12px;"></p>
+
+     <button class="btn-detective btn-red" onclick="shareCaseLink()">
+       📨 ОТПРАВИТЬ ССЫЛКУ ДРУЗЬЯМ В ЧАТ
+     </button>
+
+     <button class="btn-detective btn-outline" onclick="openXrayModal()">
+       🔦 РЕНТГЕН ОТВЕТОВ (ГДЕ БЫЛИ ОШИБКИ?)
+     </button>
+
+     <div style="margin-top: 14px; border-top: 2px solid var(--ink-black); padding-top: 10px;">
+       <div class="field-label">🏆 ОБЩИЙ РЕЙТИНГ ВСЕХ, КТО ПРОШЁЛ ЭТО ДЕЛО:</div>
+       <table class="leaderboard-table" id="resultLeaderboard">
+         <thead>
+           <tr>
+             <th>№</th>
+             <th>Подозреваемый</th>
+             <th>Статус</th>
+             <th>Балл</th>
+           </tr>
+         </thead>
+         <tbody></tbody>
+       </table>
+     </div>
+
+     <button class="btn-detective" style="margin-top: 14px;" onclick="openBuilder()">
+       🗂️ СОЗДАТЬ СВОЁ ДОСЬЕ
+     </button>
+   </div>
+
+ </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: РЕНТГЕН ОТВЕТОВ (МОНЕТИЗАЦИЯ) -->
+<div class="modal-overlay" id="xrayModal">
+ <div class="modal-card">
+   <div class="stamp-badge" style="margin-bottom:8px; display:inline-block;">СЕКРЕТНЫЙ ДОСТУП</div>
+   <h3 style="font-size:15px; margin-bottom:8px;">РАСКРЫТИЕ ПРОТОКОЛА ДОПРОСА</h3>
+   <p style="font-size:12px; line-height:1.4; margin-bottom:12px;">
+     Система скрыла точные ответы, на которых ошибся подозреваемый. Вы можете снять гриф секретности:
+   </p>
+   <div id="xrayList" style="font-size:11px; background:#ebe3ce; padding:8px; margin-bottom:12px; max-height:180px; overflow-y:auto;"></div>
+   <button class="btn-detective btn-red" id="unlockXrayBtn" onclick="unlockXrayDetails()">
+     ⭐ СНЯТЬ ГРИФ СЕКРЕТНОСТИ (15 STARS / ДЕМО)
+   </button>
+   <button class="btn-detective btn-outline" onclick="closeXrayModal()">
+     ЗАКРЫТЬ ПАПКУ
+   </button>
+ </div>
+</div>
+
+<script>
+ const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+ if (tg) {
+   tg.ready();
+   tg.expand();
+ }
+
+ function haptic(type) {
+   if (!tg || !tg.HapticFeedback) return;
+   if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+   else if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
+   else tg.HapticFeedback.impactOccurred('medium');
+ }
+
+ const currentUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
+   ? tg.initDataUnsafe.user
+   : { id: 1001, first_name: 'Детектив', username: 'agent_007' };
+
+ document.getElementById('tgUserName').textContent = currentUser.first_name;
+ document.getElementById('userBadgeId').textContent = 'ID-' + String(currentUser.id).slice(-4);
+ document.getElementById('authorInput').value = currentUser.first_name;
+
+ // Базовые заготовки вопросов (пользователь может редактировать любые слова и варианты)
+ let draftQuestions = [
+   {
+     q: 'Что я выберу, если внезапно освободится вечер пятницы?',
+     options: ['Лягу спать в 21:00', 'Пойду гулять до утра', 'Буду залипать в сериал/игры', 'Уеду за город'],
+     correct: 2
+   },
+   {
+     q: 'Моя главная слабость, на которой меня легко подловить?',
+     options: ['Вкусная еда ночью', 'Спонтанные покупки', 'Не могу отказать друзьям', 'Постоянно опаздываю'],
+     correct: 0
+   },
+   {
+     q: 'Если я выиграю миллион, куда уйдёт первая половина?',
+     options: ['На тачку или технику', 'Вложу в свой проект/бизнес', 'На путешествие', 'Спрячу под матрас'],
+     correct: 1
+   }
+ ];
+
+ // Хранилище дел и общего рейтинга (в следующей версии подключим к Supabase)
+ const STORAGE_KEY_CASE = 'detective_active_case_v1';
+ const STORAGE_KEY_BOARD = 'detective_leaderboard_v1';
+
+ function getSavedCase() {
+   const raw = localStorage.getItem(STORAGE_KEY_CASE);
+   if (raw) return JSON.parse(raw);
+   return {
+     caseId: 'CASE-' + Math.floor(1000 + Math.random() * 9000),
+     author: 'Агент Смит',
+     questions: draftQuestions
+   };
+ }
+
+ function getLeaderboard(caseId) {
+   const raw = localStorage.getItem(STORAGE_KEY_BOARD);
+   const all = raw ? JSON.parse(raw) : {};
+   if (!all[caseId]) {
+     all[caseId] = [
+       { name: 'Макс (Свой человек)', score: 100, status: 'ДОПУЩЕН' },
+       { name: 'Алина', score: 67, status: 'ПОД НАБЛЮДЕНИЕМ' },
+       { name: 'Димон', score: 33, status: 'ПОДОЗРЕВАЕМЫЙ' }
+     ];
+     localStorage.setItem(STORAGE_KEY_BOARD, JSON.stringify(all));
+   }
+   return all[caseId].sort((a, b) => b.score - a.score);
+ }
+
+ function saveScoreToLeaderboard(caseId, playerName, score, status) {
+   const raw = localStorage.getItem(STORAGE_KEY_BOARD);
+   const all = raw ? JSON.parse(raw) : {};
+   if (!all[caseId]) all[caseId] = [];
+   all[caseId].push({ name: playerName, score: score, status: status });
+   all[caseId].sort((a, b) => b.score - a.score);
+   localStorage.setItem(STORAGE_KEY_BOARD, JSON.stringify(all));
+ }
+
+ function renderLeaderboardTable(tableId, caseId) {
+   const tbody = document.querySelector(`#${tableId} tbody`);
+   const list = getLeaderboard(caseId);
+   tbody.innerHTML = '';
+   list.forEach((item, idx) => {
+     const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+     const color = item.score >= 80 ? 'var(--stamp-green)' : item.score >= 50 ? 'var(--ink-black)' : 'var(--stamp-red)';
+     const tr = document.createElement('tr');
+     tr.innerHTML = `
+       <td class="rank-tag">${medal}</td>
+       <td><strong>${escapeHtml(item.name)}</strong></td>
+       <td style="font-size:10px; color:${color}; font-weight:bold;">${item.status}</td>
+       <td style="font-weight:900;">${item.score}%</td>
+     `;
+     tbody.appendChild(tr);
+   });
+ }
+
+ function showScreen(id) {
+   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+   document.getElementById(id).classList.add('active');
+   window.scrollTo(0, 0);
+ }
+
+ // КОНСТРУКТОР ВОПРОСОВ
+ function openBuilder() {
+   haptic('light');
+   renderBuilderQuestions();
+   showScreen('screenBuilder');
+ }
+
+ function renderBuilderQuestions() {
+   const container = document.getElementById('builderQuestionsContainer');
+   container.innerHTML = '';
+   draftQuestions.forEach((item, qIdx) => {
+     const block = document.createElement('div');
+     block.className = 'field-group';
+     let optionsHtml = '';
+     item.options.forEach((opt, oIdx) => {
+       optionsHtml += `
+         <div class="option-edit-row">
+           <input type="radio" name="correct_${qIdx}" class="radio-stamp"
+             ${item.correct === oIdx ? 'checked' : ''}
+             onchange="draftQuestions[${qIdx}].correct = ${oIdx}">
+           <input type="text" value="${escapeHtml(opt)}"
+             placeholder="Вариант ответа ${oIdx + 1}"
+             oninput="draftQuestions[${qIdx}].options[${oIdx}] = this.value">
+         </div>
+       `;
+     });
+
+     block.innerHTML = `
+       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+         <span class="field-label" style="margin:0; color:var(--stamp-red);">УЛИКА №${qIdx + 1}</span>
+         ${draftQuestions.length > 1 ? `<span style="font-size:11px; cursor:pointer; text-decoration:underline;" onclick="removeQuestionSlot(${qIdx})">Удалить</span>` : ''}
+       </div>
+       <input type="text" value="${escapeHtml(item.q)}"
+         placeholder="Напишите свой вопрос..."
+         oninput="draftQuestions[${qIdx}].q = this.value"
+         style="font-weight:bold; margin-bottom:6px;">
+       <div style="font-size:10px; color:var(--ink-faded);">Отметьте кружком правильный ответ:</div>
+       ${optionsHtml}
+     `;
+     container.appendChild(block);
+   });
+ }
+
+ function addNewQuestionSlot() {
+   haptic('light');
+   draftQuestions.push({
+     q: '',
+     options: ['', '', '', ''],
+     correct: 0
+   });
+   renderBuilderQuestions();
+ }
+
+ function removeQuestionSlot(idx) {
+   draftQuestions.splice(idx, 1);
+   renderBuilderQuestions();
+ }
+
+ function saveAndPublishDossier() {
+   const author = document.getElementById('authorInput').value.trim() || 'Анонимный агент';
+   const validQuestions = draftQuestions.filter(item =>
+     item.q.trim() !== '' && item.options.every(o => o.trim() !== '')
+   );
+
+   if (validQuestions.length === 0) {
+     alert('Заполните хотя бы один вопрос и все 4 варианта ответа!');
+     return;
+   }
+
+   const newCase = {
+     caseId: 'CASE-' + Math.floor(1000 + Math.random() * 9000),
+     author: author,
+     questions: validQuestions
+   };
+
+   localStorage.setItem(STORAGE_KEY_CASE, JSON.stringify(newCase));
+   haptic('success');
+   activeCase = newCase;
+   document.getElementById('caseCode').textContent = `ДЕЛО № ${newCase.caseId} • ОФОРМЛЕНО`;
+   startInterrogation(newCase);
+ }
+
+ // ЛОГИКА ДОПРОСА
+ let activeCase = getSavedCase();
+ let currentStep = 0;
+ let correctCount = 0;
+ let userAnswersLog = [];
+ let isLocked = false;
+
+ function startDemoInterrogation() {
+   haptic('light');
+   activeCase = getSavedCase();
+   startInterrogation(activeCase);
+ }
+
+ function startInterrogation(caseObj) {
+   activeCase = caseObj;
+   currentStep = 0;
+   correctCount = 0;
+   userAnswersLog = [];
+   isLocked = false;
+
+   document.getElementById('caseCode').textContent = `ДЕЛО № ${caseObj.caseId} • ДОПРОС`;
+   document.getElementById('interrogationSubject').textContent = `ОБЪЕКТ: ${caseObj.author.toUpperCase()}`;
+   updatePolygraph(0);
+   renderQuizStep();
+   showScreen('screenQuiz');
+ }
+
+ function updatePolygraph(percent) {
+   const fill = document.getElementById('polygraphFill');
+   const label = document.getElementById('trustPercentLabel');
+   fill.style.width = percent + '%';
+   fill.style.background = percent >= 60 ? 'var(--stamp-green)' : percent >= 30 ? '#d9822b' : 'var(--stamp-red)';
+   label.textContent = `ДОВЕРИЕ: ${percent}%`;
+ }
+
+ function renderQuizStep() {
+   isLocked = false;
+   const total = activeCase.questions.length;
+   const qObj = activeCase.questions[currentStep];
+   document.getElementById('quizStepLabel').textContent = `УЛИКА № ${currentStep + 1} ИЗ ${total}`;
+   document.getElementById('quizQuestionText').textContent = qObj.q;
+
+   const container = document.getElementById('quizOptionsContainer');
+   container.innerHTML = '';
+   const letters = ['А', 'Б', 'В', 'Г'];
+
+   qObj.options.forEach((opt, idx) => {
+     const btn = document.createElement('button');
+     btn.className = 'answer-btn';
+     btn.innerHTML = `<span style="color:var(--stamp-red);">[${letters[idx]}]</span> <span>${escapeHtml(opt)}</span>`;
+     btn.onclick = () => handleAnswer(idx, btn);
+     container.appendChild(btn);
+   });
+ }
+
+ function handleAnswer(selectedIdx, btnElement) {
+   if (isLocked) return;
+   isLocked = true;
+
+   const qObj = activeCase.questions[currentStep];
+   const isRight = selectedIdx === qObj.correct;
+   const allBtns = document.querySelectorAll('#quizOptionsContainer .answer-btn');
+
+   userAnswersLog.push({
+     q: qObj.q,
+     chosen: qObj.options[selectedIdx],
+     right: qObj.options[qObj.correct],
+     isRight: isRight
+   });
+
+   if (isRight) {
+     correctCount++;
+     btnElement.classList.add('correct');
+     haptic('success');
+   } else {
+     btnElement.classList.add('wrong');
+     allBtns[qObj.correct].classList.add('correct');
+     haptic('error');
+   }
+
+   const currentPercent = Math.round((correctCount / activeCase.questions.length) * 100);
+   updatePolygraph(currentPercent);
+
+   setTimeout(() => {
+     currentStep++;
+     if (currentStep < activeCase.questions.length) {
+       renderQuizStep();
+     } else {
+       finishInterrogation();
+     }
+   }, 850);
+ }
+
+ function finishInterrogation() {
+   const total = activeCase.questions.length;
+   const score = Math.round((correctCount / total) * 100);
+   const box = document.getElementById('verdictBox');
+   const title = document.getElementById('verdictTitle');
+   const sub = document.getElementById('verdictSub');
+   const comment = document.getElementById('verdictComment');
+
+   let statusTag = 'ПОДОЗРЕВАЕМЫЙ';
+   box.classList.remove('trusted');
+
+   if (score >= 80) {
+     box.classList.add('trusted');
+     title.textContent = 'СВОЙ ЧЕЛОВЕК • ДОПУЩЕН';
+     statusTag = 'СВОЙ ЧЕЛОВЕК';
+     comment.innerHTML = `Детектор подтвердил: вы знаете <strong>${escapeHtml(activeCase.author)}</strong> как свои пять пальцев (${correctCount} из ${total}). Алиби железное!`;
+   } else if (score >= 50) {
+     title.textContent = 'ПОД НАБЛЮДЕНИЕМ';
+     statusTag = 'ПОД НАБЛЮДЕНИЕМ';
+     comment.innerHTML = `Показания путаются (${correctCount} из ${total}). Вы вроде знакомы с <strong>${escapeHtml(activeCase.author)}</strong>, но следствие выявило пробелы.`;
+   } else {
+     title.textContent = 'ПРОВАЛ • АГЕНТ ПОД ПРИКРЫТИЕМ';
+     statusTag = 'ПРОВАЛ ДОПРОСА';
+     comment.innerHTML = `Тревога! Детектор зашкаливает (${correctCount} из ${total}). Либо вы совсем не знаете <strong>${escapeHtml(activeCase.author)}</strong>, либо заметаете следы.`;
+   }
+
+   sub.textContent = `ТОЧНОСТЬ ПОКАЗАНИЙ: ${score}% (${correctCount}/${total})`;
+   saveScoreToLeaderboard(activeCase.caseId, currentUser.first_name + ' (Вы)', score, statusTag);
+   renderLeaderboardTable('resultLeaderboard', activeCase.caseId);
+   showScreen('screenResult');
+ }
+
+ // МОДАЛЬНОЕ ОКНО РЕНТГЕНА
+ let xrayUnlocked = false;
+ function openXrayModal() {
+   haptic('light');
+   const list = document.getElementById('xrayList');
+   list.innerHTML = '';
+   userAnswersLog.forEach((item, i) => {
+     const div = document.createElement('div');
+     div.style.marginBottom = '8px';
+     div.style.borderBottom = '1px dashed #999';
+     div.style.paddingBottom = '4px';
+     const secretAnswer = xrayUnlocked
+       ? `<span class="highlight">${escapeHtml(item.right)}</span>`
+       : `<span class="redacted">СЕКРЕТНЫЙ ОТВЕТ</span>`;
+     div.innerHTML = `
+       <strong>${i + 1}. ${escapeHtml(item.q)}</strong><br>
+       Ваш ответ: ${escapeHtml(item.chosen)} ${item.isRight ? '✅' : '❌'}<br>
+       Истина в деле: ${secretAnswer}
+     `;
+     list.appendChild(div);
+   });
+   document.getElementById('xrayModal').classList.add('active');
+ }
+
+ function unlockXrayDetails() {
+   haptic('success');
+   xrayUnlocked = true;
+   document.getElementById('unlockXrayBtn').style.display = 'none';
+   openXrayModal();
+ }
+
+ function closeXrayModal() {
+   document.getElementById('xrayModal').classList.remove('active');
+ }
+
+ // ШЕРИНГ ССЫЛКИ В TELEGRAM
+ function shareCaseLink() {
+   haptic('medium');
+   const botUsername = 'ВАШ_БОТ_USERNAME'; // Замените на username вашего бота
+   const shareUrl = `https://t.me/${botUsername}/app?startapp=${activeCase.caseId}`;
+   const text = `🕵️‍♂️ Секретное дело №${activeCase.caseId} от ${activeCase.author}! Пройди допрос на детекторе дружбы и посмотри своё место в общем рейтинге:`;
+
+   if (tg && tg.openTelegramLink) {
+     const fullShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
+     tg.openTelegramLink(fullShare);
+   } else {
+     navigator.clipboard.writeText(`${text} ${shareUrl}`);
+     alert('Ссылка на дело скопирована в буфер обмена:
+' + shareUrl);
+   }
+ }
+
+ function escapeHtml(str) {
+   return String(str)
+     .replace(/&/g, '&amp;')
+     .replace(/</g, '&lt;')
+     .replace(/>/g, '&gt;')
+     .replace(/"/g, '&quot;');
+ }
+
+ // Инициализация таблицы на главной
+ renderLeaderboardTable('homeLeaderboard', activeCase.caseId);
+</script>
+</body>
+</html>
