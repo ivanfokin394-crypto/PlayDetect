@@ -20,7 +20,7 @@
    min-height: 100vh;
  }
 
- /* АТМОСФЕРНЫЕ ДЕКОРАЦИИ: ОТПЕЧАТКИ ПАЛЬЦЕВ И ПОДСМАТРИВАЮЩИЕ ГЛАЗА */
+ /* ОТПЕЧАТКИ ПАЛЬЦЕВ И ПОДСМАТРИВАЮЩИЕ ГЛАЗА */
  .bg-decor {
    position: fixed;
    inset: 0;
@@ -74,14 +74,8 @@
    left: 2px;
    animation: eyeLook 3.2s ease-in-out infinite alternate;
  }
- @keyframes eyeLook {
-   0% { left: 1px; }
-   100% { left: 6px; }
- }
- @keyframes eyeBlink {
-   0%, 92%, 100% { transform: scaleY(1); }
-   96% { transform: scaleY(0.1); }
- }
+ @keyframes eyeLook { 0% { left: 1px; } 100% { left: 6px; } }
+ @keyframes eyeBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
  @keyframes peekHide {
    0%, 10% { opacity: 0; transform: translateY(-6px); }
    15%, 80% { opacity: 1; transform: translateY(0); }
@@ -99,7 +93,7 @@
    transition: opacity 2.6s ease-out;
  }
 
- /* ДЕТЕКТИВ, ХОДЯЩИЙ ПО ВСЕМУ ЭКРАНУ */
+ /* ДЕТЕКТИВ ПО ВСЕМУ ЭКРАНУ */
  .detective-roamer {
    position: fixed;
    top: 120px;
@@ -110,20 +104,9 @@
    z-index: 910;
    transition: top 2.2s linear, left 2.2s linear;
  }
- .detective-flip {
-   width: 100%;
-   height: 100%;
-   transition: transform 0.2s;
- }
- .detective-bob {
-   width: 100%;
-   height: 100%;
-   animation: bobY 0.45s ease-in-out infinite alternate;
- }
- @keyframes bobY {
-   0% { transform: translateY(0); }
-   100% { transform: translateY(-3px); }
- }
+ .detective-flip { width: 100%; height: 100%; transition: transform 0.2s; }
+ .detective-bob { width: 100%; height: 100%; animation: bobY 0.45s ease-in-out infinite alternate; }
+ @keyframes bobY { 0% { transform: translateY(0); } 100% { transform: translateY(-3px); } }
 
  .profile-bar, .folder, .modal { position: relative; z-index: 10; }
 
@@ -166,14 +149,9 @@
    padding: 15px 13px 20px; border-radius: 2px; position: relative; overflow: hidden;
  }
  .sheet-fp {
-   position: absolute;
-   bottom: 8px;
-   right: 8px;
-   width: 74px;
-   height: 90px;
-   opacity: 0.09;
-   pointer-events: none;
-   transform: rotate(-18deg);
+   position: absolute; bottom: 8px; right: 8px;
+   width: 74px; height: 90px; opacity: 0.09;
+   pointer-events: none; transform: rotate(-18deg);
  }
  .header {
    display: flex; justify-content: space-between; align-items: flex-start;
@@ -214,15 +192,9 @@
  .empty-board-msg {
    background: rgba(251, 247, 235, 0.92);
    border: 1px dashed #3d2817;
-   padding: 14px 10px;
-   text-align: center;
-   font-size: 11px;
-   font-weight: bold;
-   color: #3d2817;
-   margin: 8px auto;
-   width: 90%;
-   position: relative;
-   z-index: 3;
+   padding: 14px 10px; text-align: center;
+   font-size: 11px; font-weight: bold; color: #3d2817;
+   margin: 8px auto; width: 90%; position: relative; z-index: 3;
  }
  .grid {
    display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px;
@@ -287,7 +259,6 @@
 </head>
 <body>
 
-<!-- ОТПЕЧАТКИ ПАЛЬЦЕВ НА ФОНЕ -->
 <div class="bg-decor" aria-hidden="true">
  <svg class="fingerprint fp-1" viewBox="0 0 100 120">
    <g fill="none" stroke="#d8c7a3" stroke-width="2.5" stroke-linecap="round">
@@ -308,13 +279,11 @@
  </svg>
 </div>
 
-<!-- ПОДСМАТРИВАЮЩИЕ ГЛАЗА ИЗ ТЕМНОТЫ -->
 <div class="peeking-eyes" aria-hidden="true">
  <div class="eye-ball"><div class="eye-pupil"></div></div>
  <div class="eye-ball"><div class="eye-pupil"></div></div>
 </div>
 
-<!-- СЫЩИК, ХОДЯЩИЙ ПО ВСЕМУ ЭКРАНУ -->
 <div class="detective-roamer" id="detectiveRoamer" aria-hidden="true">
  <div class="detective-flip" id="detectiveFlip">
    <div class="detective-bob">
@@ -350,7 +319,6 @@
  <div class="tab">АРХИВ // @friends_detect_bot</div>
  <div class="sheet">
 
-   <!-- ОТПЕЧАТОК ПАЛЬЦА НА БУМАГЕ ДОСЬЕ -->
    <svg class="sheet-fp" viewBox="0 0 100 120">
      <g fill="none" stroke="#1e1b18" stroke-width="3" stroke-linecap="round">
        <path d="M50,15 C28,15 15,35 15,60 C15,85 28,105 50,105 C72,105 85,85 85,60"/>
@@ -370,7 +338,7 @@
 
    <div id="scrHome" class="screen active">
      <p style="font-size:12px;line-height:1.4;margin-bottom:12px;">
-       Создай досье на <b style="background:rgba(242,201,76,0.5);">10 вопросов</b>, скинь ссылку друзьям — каждый прошедший прикрепляется <b style="background:rgba(242,201,76,0.5);">красной нитью на доску улик</b>, и все видят общий рейтинг!
+       Создай досье на <b style="background:rgba(242,201,76,0.5);">10 вопросов</b>, скинь короткую ссылку друзьям — каждый прошедший прикрепляется <b style="background:rgba(242,201,76,0.5);">красной нитью на доску улик</b>, и все видят общий рейтинг!
      </p>
 
      <button type="button" class="btn btn-red" onclick="goBuilder()">🗂️ СОЗДАТЬ СВОЙ ТЕСТ (10 ВОПРОСОВ)</button>
@@ -394,7 +362,7 @@
      </div>
      <div id="builderList"></div>
      <button type="button" class="btn btn-white" onclick="addQuestion()">➕ ДОБАВИТЬ ВОПРОС (ДО 10)</button>
-     <button type="button" class="btn btn-green" onclick="saveCase()">🔏 СОХРАНИТЬ И СКИНУТЬ ДРУЗЬЯМ</button>
+     <button type="button" class="btn btn-green" id="btnSaveCase" onclick="saveCase()">🔏 СОХРАНИТЬ И СКИНУТЬ ДРУЗЬЯМ</button>
      <button type="button" class="btn btn-white" onclick="goHome()">← НАЗАД НА ДОСКУ УЛИК</button>
    </div>
 
@@ -444,19 +412,18 @@
 
 <script>
 // =========================================================================
-// НАСТРОЙКИ ОБЩЕГО ОБЛАЧНОГО РЕЙТИНГА (SUPABASE)
-// Вставьте сюда ваши SUPABASE_URL и SUPABASE_ANON_KEY, чтобы рейтинг видели ВСЕ
+// НАСТРОЙКИ БОТА И ОБЛАЧНОЙ БАЗЫ (SUPABASE / РЕЗЕРВНОЕ ОБЛАКО)
 // =========================================================================
-var SUPABASE_URL = '';
-var SUPABASE_ANON_KEY = '';
 var BOT_USER = 'friends_detect_bot';
+var SUPABASE_URL = '';      // Если подключите свой Supabase — вставьте URL сюда
+var SUPABASE_ANON_KEY = ''; // и anon key сюда
+var CLOUD_BUCKET = 'https://kvdb.io/A2k9mP7xQwL4nZ8vR1tY3b';
 
 var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
 var user = { name: 'Агент', sub: '@friends_detect_bot', photo: '' };
 
-// 10 БАЗОВЫХ ВОПРОСОВ ПО УМОЛЧАНИЮ
 var DEFAULT_10_QUESTIONS = [
  { q: 'Что я выберу вечером в пятницу?', options: ['Спать в 21:00', 'Гулять до утра', 'Сериал и вкусная еда', 'Уеду за город'], correct: 2 },
  { q: 'Моя главная слабость?', options: ['Ночной дожор', 'Постоянно опаздываю', 'Спонтанные покупки', 'Не умею говорить нет'], correct: 0 },
@@ -493,7 +460,7 @@ function showScr(id) {
 }
 
 // =========================================================================
-// ПАТРУЛИРОВАНИЕ ДЕТЕКТИВА ПО ВСЕМУ ЭКРАНУ + ИСЧЕЗАЮЩИЕ СЛЕДЫ ШАГОВ
+// СЫЩИК ПО ВСЕМУ ЭКРАНУ + ИСЧЕЗАЮЩИЕ СЛЕДЫ
 // =========================================================================
 var detPos = { x: 40, y: 140 };
 var stepSide = 1;
@@ -510,7 +477,6 @@ function spawnFootprint(x, y, angleDeg) {
      '<ellipse cx="10" cy="28" rx="4.5" ry="5" fill="#d8c7a3"/>' +
    '</svg>';
  document.body.appendChild(fp);
-
  setTimeout(function() { fp.style.opacity = '0'; }, 100);
  setTimeout(function() { if (fp.parentNode) fp.parentNode.removeChild(fp); }, 2800);
 }
@@ -518,19 +484,15 @@ function spawnFootprint(x, y, angleDeg) {
 function startDetectiveRoam() {
  var roamer = document.getElementById('detectiveRoamer');
  var flipper = document.getElementById('detectiveFlip');
-
  setInterval(function() {
    var maxW = Math.max(120, window.innerWidth - 70);
    var maxH = Math.max(200, window.innerHeight - 80);
    var nextX = Math.floor(15 + Math.random() * (maxW - 15));
    var nextY = Math.floor(70 + Math.random() * (maxH - 70));
-
    var dx = nextX - detPos.x;
    var dy = nextY - detPos.y;
    flipper.style.transform = (dx >= 0) ? 'scaleX(1)' : 'scaleX(-1)';
-
    var angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-   // Оставляем 3 исчезающих следа по пути движения
    for (var s = 1; s <= 3; s++) {
      (function(k) {
        setTimeout(function() {
@@ -541,7 +503,6 @@ function startDetectiveRoam() {
        }, k * 550);
      })(s);
    }
-
    detPos.x = nextX;
    detPos.y = nextY;
    roamer.style.left = nextX + 'px';
@@ -550,11 +511,11 @@ function startDetectiveRoam() {
 }
 
 // =========================================================================
-// ПОЛЬЗОВАТЕЛЬ TELEGRAM
+// ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ TELEGRAM
 // =========================================================================
 function initUser() {
  try {
-   var s = localStorage.getItem('dd_u_v5');
+   var s = localStorage.getItem('dd_u_v6');
    if (s) user = JSON.parse(s);
  } catch (e) {}
  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
@@ -562,7 +523,7 @@ function initUser() {
    user.name = (u.first_name || '') + (u.last_name ? ' ' + u.last_name : '');
    user.sub = u.username ? '@' + u.username : 'ID: ' + u.id;
    user.photo = u.photo_url || '';
-   try { localStorage.setItem('dd_u_v5', JSON.stringify(user)); } catch (e) {}
+   try { localStorage.setItem('dd_u_v6', JSON.stringify(user)); } catch (e) {}
  }
  document.getElementById('uName').textContent = user.name || 'Агент';
  document.getElementById('uSub').textContent = user.sub || '@friends_detect_bot';
@@ -572,43 +533,65 @@ function initUser() {
 }
 
 // =========================================================================
-// УПАКОВКА 10 ВОПРОСОВ В ССЫЛКУ И ОБЛАЧНАЯ БАЗА (SUPABASE / КВ-ХРАНИЛИЩЕ)
+// КОРОТКАЯ ССЫЛКА ПО КОДУ ДЕЛА (БЕЗ ПРЕВЫШЕНИЯ ЛИМИТА TELEGRAM В 512 БАЙТ!)
 // =========================================================================
-function packCase(obj) {
- // Компактная упаковка для длинного теста на 10 вопросов
- var compact = {
-   i: obj.id,
-   a: obj.author,
-   q: obj.questions.map(function(item) {
-     return [item.q, item.options[0], item.options[1], item.options[2], item.options[3], item.correct];
-   })
- };
+async function uploadCaseToCloud(caseObj) {
+ // 1. Сохраняем в Supabase, если настроен
+ if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+   try {
+     await fetch(SUPABASE_URL + '/rest/v1/detective_cases', {
+       method: 'POST',
+       headers: {
+         'apikey': SUPABASE_ANON_KEY,
+         'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+         'Content-Type': 'application/json',
+         'Prefer': 'resolution=merge-duplicates'
+       },
+       body: JSON.stringify({
+         case_id: caseObj.id,
+         author: caseObj.author,
+         questions_json: caseObj.questions
+       })
+     });
+   } catch (e) {}
+ }
+
+ // 2. Сохраняем в облако по короткому ID дела (чтобы друг открыл по короткой ссылке)
  try {
-   var str = JSON.stringify(compact);
-   return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- } catch (e) { return ''; }
+   await fetch(CLOUD_BUCKET + '/quiz_' + encodeURIComponent(caseObj.id), {
+     method: 'POST',
+     body: JSON.stringify(caseObj)
+   });
+ } catch (e) {}
 }
 
-function unpackCase(p) {
+async function fetchCaseFromCloud(caseId) {
+ if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+   try {
+     var res = await fetch(
+       SUPABASE_URL + '/rest/v1/detective_cases?case_id=eq.' + encodeURIComponent(caseId),
+       { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY } }
+     );
+     if (res.ok) {
+       var rows = await res.json();
+       if (rows && rows.length > 0) {
+         return { id: rows[0].case_id, author: rows[0].author, questions: rows[0].questions_json };
+       }
+     }
+   } catch (e) {}
+ }
+
  try {
-   var b = p.replace(/-/g,'+').replace(/_/g,'/');
-   while (b.length % 4) b += '=';
-   var parsed = JSON.parse(decodeURIComponent(escape(atob(b))));
-   if (parsed && parsed.q && parsed.q.length) {
-     return {
-       id: parsed.i || '001',
-       author: parsed.a || 'Агента',
-       questions: parsed.q.map(function(arr) {
-         return { q: arr[0], options: [arr[1], arr[2], arr[3], arr[4]], correct: arr[5] || 0 };
-       })
-     };
+   var kv = await fetch(CLOUD_BUCKET + '/quiz_' + encodeURIComponent(caseId));
+   if (kv.ok) {
+     var data = await kv.json();
+     if (data && data.questions && data.questions.length) return data;
    }
-   if (parsed && parsed.questions) return parsed;
  } catch (e) {}
  return null;
 }
 
-function loadCase() {
+async function loadIncomingOrSavedCase() {
  var sp = '';
  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
    sp = tg.initDataUnsafe.start_param;
@@ -616,33 +599,33 @@ function loadCase() {
    var m = window.location.search.match(/(?:tgWebAppStartParam|case)=([^&]+)/);
    if (m) sp = decodeURIComponent(m[1]);
  }
- if (sp) {
-   var dec = unpackCase(sp);
-   if (dec && dec.questions && dec.questions.length) {
-     activeCase = dec;
-     try { localStorage.setItem('dd_c_v5', JSON.stringify(activeCase)); } catch (e) {}
+
+ // Ожидаем короткий параметр вида CASE_482910
+ if (sp && sp.indexOf('CASE_') === 0) {
+   var cid = sp.replace('CASE_', '');
+   var cloudCase = await fetchCaseFromCloud(cid);
+   if (cloudCase) {
+     activeCase = cloudCase;
+     try { localStorage.setItem('dd_c_v6', JSON.stringify(activeCase)); } catch (e) {}
      return;
    }
  }
+
  try {
-   var sc = localStorage.getItem('dd_c_v5');
+   var sc = localStorage.getItem('dd_c_v6');
    if (sc) activeCase = JSON.parse(sc);
  } catch (e) {}
 }
 
-// ОБЩИЙ РЕЙТИНГ ДЛЯ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ (БЕЗ ФЕЙКОВЫХ ПРИМЕРОВ)
+// =========================================================================
+// ОБЩИЙ РЕЙТИНГ ДЛЯ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ
+// =========================================================================
 async function getGlobalResults(cid) {
- // 1. Если подключен Supabase — берём общий список всех пользователей из облака
  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
    try {
      var res = await fetch(
        SUPABASE_URL + '/rest/v1/detective_results?case_id=eq.' + encodeURIComponent(cid) + '&order=score.desc',
-       {
-         headers: {
-           'apikey': SUPABASE_ANON_KEY,
-           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-         }
-       }
+       { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY } }
      );
      if (res.ok) {
        var rows = await res.json();
@@ -653,21 +636,19 @@ async function getGlobalResults(cid) {
    } catch (e) {}
  }
 
- // 2. Резервное облачное хранилище (kvdb.io) для синхронизации между устройствами без настройки
  try {
-   var kvRes = await fetch('https://kvdb.io/A2k9mP7xQwL4nZ8vR1tY3b/dd_case_' + encodeURIComponent(cid));
+   var kvRes = await fetch(CLOUD_BUCKET + '/board_' + encodeURIComponent(cid));
    if (kvRes.ok) {
      var kvData = await kvRes.json();
      if (Array.isArray(kvData)) {
-       try { localStorage.setItem('dd_r_v5_' + cid, JSON.stringify(kvData)); } catch (e) {}
+       try { localStorage.setItem('dd_r_v6_' + cid, JSON.stringify(kvData)); } catch (e) {}
        return kvData;
      }
    }
  } catch (e) {}
 
- // 3. Локальный кэш (пустой массив по умолчанию, никаких несуществующих людей)
  try {
-   var r = localStorage.getItem('dd_r_v5_' + cid);
+   var r = localStorage.getItem('dd_r_v6_' + cid);
    if (r) return JSON.parse(r);
  } catch (e) {}
  return [];
@@ -679,7 +660,7 @@ async function saveGlobalResult(cid, rec) {
  list.push(rec);
  list.sort(function(a, b) { return b.score - a.score; });
 
- try { localStorage.setItem('dd_r_v5_' + cid, JSON.stringify(list)); } catch (e) {}
+ try { localStorage.setItem('dd_r_v6_' + cid, JSON.stringify(list)); } catch (e) {}
 
  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
    try {
@@ -702,9 +683,8 @@ async function saveGlobalResult(cid, rec) {
    } catch (e) {}
  }
 
- // Синхронизация в публичный общий реестр дела, чтобы видели все друзья
  try {
-   await fetch('https://kvdb.io/A2k9mP7xQwL4nZ8vR1tY3b/dd_case_' + encodeURIComponent(cid), {
+   await fetch(CLOUD_BUCKET + '/board_' + encodeURIComponent(cid), {
      method: 'POST',
      body: JSON.stringify(list)
    });
@@ -812,7 +792,7 @@ function delQ(idx) {
  drawBuilder();
 }
 
-function saveCase() {
+async function saveCase() {
  var au = document.getElementById('authorField').value.trim() || user.name;
  var valid = [];
  for (var i = 0; i < draft.length; i++) {
@@ -822,8 +802,20 @@ function saveCase() {
    }
  }
  if (!valid.length) { alert('Заполните хотя бы один вопрос и все 4 варианта!'); return; }
- activeCase = { id: String(Math.floor(1000 + Math.random() * 8999)), author: au, questions: valid };
- try { localStorage.setItem('dd_c_v5', JSON.stringify(activeCase)); } catch (e) {}
+
+ var btn = document.getElementById('btnSaveCase');
+ btn.textContent = '⏳ ШИФРУЕМ ДОСЬЕ В АРХИВ...';
+ btn.disabled = true;
+
+ var newId = String(Math.floor(100000 + Math.random() * 899999));
+ activeCase = { id: newId, author: au, questions: valid };
+ try { localStorage.setItem('dd_c_v6', JSON.stringify(activeCase)); } catch (e) {}
+
+ await uploadCaseToCloud(activeCase);
+
+ btn.textContent = '🔏 СОХРАНИТЬ И СКИНУТЬ ДРУЗЬЯМ';
+ btn.disabled = false;
+
  goHome();
  shareLink();
 }
@@ -896,13 +888,13 @@ async function finishQuiz() {
 }
 
 function shareLink() {
- var code = packCase(activeCase);
- var url = 'https://t.me/' + BOT_USER + '?startapp=' + code;
- var txt = '🕵️‍♂️ Дело №' + activeCase.id + ' от ' + activeCase.author + ' (10 вопросов)! Пройди допрос на Детекторе Дружбы и попади в общий рейтинг:';
+ // КОРОТКАЯ ССЫЛКА (ВСЕГО ~45 СИМВОЛОВ) — ГАРАНТИРОВАННО РАБОТАЕТ В TELEGRAM!
+ var shortUrl = 'https://t.me/' + BOT_USER + '?startapp=CASE_' + activeCase.id;
+ var txt = '🕵️‍♂️ Дело №' + activeCase.id + ' от ' + activeCase.author + '! Пройди мой тест на Детекторе Дружбы и попади на общую доску улик:';
  if (tg && tg.openTelegramLink) {
-   tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt));
+   tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(shortUrl) + '&text=' + encodeURIComponent(txt));
  } else {
-   prompt('Скопируйте ссылку для друзей:', url);
+   prompt('Скопируйте короткую ссылку для друзей:', shortUrl);
  }
 }
 
@@ -919,16 +911,18 @@ function saveProfileManual() {
  var v = document.getElementById('profInput').value.trim();
  if (v) {
    user.name = v;
-   try { localStorage.setItem('dd_u_v5', JSON.stringify(user)); } catch (e) {}
+   try { localStorage.setItem('dd_u_v6', JSON.stringify(user)); } catch (e) {}
    initUser();
  }
  closeProfileModal();
 }
 
-initUser();
-loadCase();
-goHome();
-startDetectiveRoam();
+(async function boot() {
+ initUser();
+ await loadIncomingOrSavedCase();
+ goHome();
+ startDetectiveRoam();
+})();
 </script>
 </body>
 </html>
