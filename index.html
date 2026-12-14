@@ -3,20 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ДЕЛО №00-X: ДЕТЕКТИВНОЕ ДОСЬЕ</title>
+<title>ДЕТЕКТИВНАЯ ДОСКА • ДЕЛО №00-X</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
  :root {
-   --bg-desk: #161412;
+   --cork-base: #8b6742;
+   --cork-dark: #5c4024;
    --folder-manila: #d8c7a3;
-   --folder-dark: #bfa87e;
    --paper-sheet: #f4eedc;
    --paper-lines: #dcd3bc;
    --ink-black: #1e1b18;
    --ink-faded: #524b42;
    --stamp-red: #b82925;
    --stamp-green: #1e6b38;
-   --marker-yellow: rgba(242, 201, 76, 0.45);
+   --thread-red: #c9221d;
+   --marker-yellow: rgba(242, 201, 76, 0.55);
    --font-typewriter: 'Courier New', Courier, monospace;
  }
 
@@ -28,9 +30,10 @@
  }
 
  body {
-   background-color: var(--bg-desk);
+   background-color: #1c1610;
    background-image:
-     radial-gradient(circle at 50% 20%, #2a2520 0%, #12100e 100%);
+     radial-gradient(circle at 50% 30%, rgba(139, 103, 66, 0.35) 0%, rgba(15, 11, 8, 0.95) 100%),
+     repeating-radial-gradient(circle at 20% 30%, #7a5836 0, #69492a 2px, #85613d 4px);
    color: var(--ink-black);
    font-family: var(--font-typewriter);
    min-height: 100vh;
@@ -41,15 +44,75 @@
    overflow-x: hidden;
  }
 
+ /* ПРОФИЛЬ TELEGRAM В ШАПКЕ */
+ .tg-auth-bar {
+   width: 100%;
+   max-width: 480px;
+   background: #231c15;
+   border: 1.5px solid #8b6742;
+   color: #f4eedc;
+   padding: 8px 12px;
+   border-radius: 6px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   margin-bottom: 14px;
+   box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+ }
+
+ .tg-user-info {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+ }
+
+ .tg-avatar {
+   width: 36px;
+   height: 36px;
+   border-radius: 50%;
+   background: var(--stamp-red);
+   color: #fff;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-weight: bold;
+   font-size: 15px;
+   border: 2px solid #d8c7a3;
+   overflow: hidden;
+   flex-shrink: 0;
+ }
+
+ .tg-avatar img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+ }
+
+ .tg-status-pill {
+   font-size: 10px;
+   padding: 3px 7px;
+   border-radius: 4px;
+   background: #1e6b38;
+   color: #fff;
+   font-weight: bold;
+   text-transform: uppercase;
+ }
+
+ .tg-status-pill.guest {
+   background: #b82925;
+   cursor: pointer;
+ }
+
+ /* КРАФТОВАЯ ПАПКА */
  .folder-wrapper {
    width: 100%;
    max-width: 480px;
    background: var(--folder-manila);
    border-radius: 6px 14px 6px 6px;
    padding: 10px;
-   box-shadow: 0 14px 35px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.4);
+   box-shadow: 0 14px 35px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.4);
    position: relative;
-   margin-top: 18px;
+   margin-top: 12px;
    border: 1px solid #9e8860;
  }
 
@@ -58,16 +121,15 @@
    top: -18px;
    left: 0;
    background: var(--folder-manila);
-   padding: 3px 16px 2px 12px;
+   padding: 3px 14px 2px 10px;
    border-radius: 6px 10px 0 0;
-   font-size: 11px;
+   font-size: 10px;
    font-weight: bold;
-   letter-spacing: 1px;
+   letter-spacing: 0.8px;
    color: var(--ink-black);
    border-top: 1px solid #9e8860;
    border-left: 1px solid #9e8860;
    border-right: 1px solid #9e8860;
-   box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
  }
 
  .dossier-sheet {
@@ -78,25 +140,10 @@
      transparent 27px,
      var(--paper-lines) 28px
    );
-   padding: 18px 16px 22px;
+   padding: 16px 14px 20px;
    border-radius: 2px;
    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
    position: relative;
-   min-height: 82vh;
- }
-
- .paperclip {
-   position: absolute;
-   top: -12px;
-   right: 22px;
-   width: 14px;
-   height: 38px;
-   border: 3px solid #7a7d80;
-   border-radius: 8px;
-   background: transparent;
-   transform: rotate(6deg);
-   box-shadow: 1px 2px 3px rgba(0,0,0,0.4);
-   z-index: 10;
  }
 
  .top-header {
@@ -104,150 +151,254 @@
    justify-content: space-between;
    align-items: flex-start;
    border-bottom: 2px solid var(--ink-black);
-   padding-bottom: 10px;
-   margin-bottom: 14px;
+   padding-bottom: 8px;
+   margin-bottom: 12px;
  }
 
  .case-meta {
-   font-size: 11px;
-   line-height: 1.4;
+   font-size: 10px;
    color: var(--ink-faded);
  }
 
  .case-title {
-   font-size: 18px;
+   font-size: 17px;
    font-weight: 900;
    text-transform: uppercase;
-   letter-spacing: 0.5px;
    color: var(--ink-black);
-   margin-top: 2px;
  }
 
  .stamp-badge {
-   border: 2.5px solid var(--stamp-red);
+   border: 2px solid var(--stamp-red);
    color: var(--stamp-red);
    font-weight: 900;
-   font-size: 11px;
-   padding: 3px 7px;
+   font-size: 10px;
+   padding: 2px 6px;
    text-transform: uppercase;
-   letter-spacing: 1px;
-   transform: rotate(-7deg);
-   opacity: 0.88;
-   user-select: none;
+   transform: rotate(-6deg);
    white-space: nowrap;
- }
-
- .stamp-badge.green {
-   border-color: var(--stamp-green);
-   color: var(--stamp-green);
  }
 
  .screen {
    display: none;
-   animation: fadeIn 0.25s ease-out;
  }
  .screen.active {
    display: block;
+   animation: fadeIn 0.2s ease-out;
  }
-
  @keyframes fadeIn {
    from { opacity: 0; transform: translateY(4px); }
    to { opacity: 1; transform: translateY(0); }
  }
 
- .photo-card {
-   display: flex;
-   gap: 12px;
-   background: #ebe3ce;
-   border: 1px dashed #8a7f6d;
-   padding: 10px;
-   margin-bottom: 14px;
-   align-items: center;
- }
-
- .mugshot {
-   width: 64px;
-   height: 76px;
-   background: #2b2825;
-   border: 3px solid #fff;
-   box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   justify-content: center;
-   color: #d8c7a3;
-   font-size: 24px;
-   font-weight: bold;
+ /* ПРОБКОВАЯ ДОСКА С КРАСНЫМИ НИТКАМИ И КАРТОЧКАМИ (КАК НА ФОТО) */
+ .cork-board {
    position: relative;
-   flex-shrink: 0;
+   background-color: #9c744c;
+   background-image:
+     radial-gradient(rgba(40, 22, 8, 0.35) 1px, transparent 0),
+     radial-gradient(rgba(225, 190, 145, 0.25) 1px, transparent 0),
+     linear-gradient(135deg, #8e6740 0%, #73502e 100%);
+   background-size: 14px 14px, 19px 19px, 100% 100%;
+   background-position: 0 0, 7px 7px, 0 0;
+   border: 8px solid #4a3219;
+   border-radius: 4px;
+   padding: 16px 10px 20px;
+   margin: 12px 0;
+   box-shadow: inset 0 4px 16px rgba(0,0,0,0.65), 0 6px 16px rgba(0,0,0,0.45);
+   min-height: 290px;
+   overflow: hidden;
  }
 
- .mugshot-lines {
+ .board-header-note {
+   background: #fff8dc;
+   border: 1px solid #b5a67c;
+   padding: 4px 10px;
+   font-size: 11px;
+   font-weight: bold;
+   text-align: center;
+   width: fit-content;
+   margin: 0 auto 14px;
+   box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+   transform: rotate(-1deg);
+   position: relative;
+   z-index: 5;
+ }
+
+ .strings-svg {
    position: absolute;
    inset: 0;
-   background: repeating-linear-gradient(to bottom, transparent 0, transparent 9px, rgba(255,255,255,0.15) 10px);
+   width: 100%;
+   height: 100%;
+   pointer-events: none;
+   z-index: 2;
  }
 
- .mugshot-id {
-   font-size: 8px;
-   background: #fff;
-   color: #000;
-   padding: 1px 3px;
-   margin-top: 6px;
+ .pinned-grid {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 16px 12px;
+   position: relative;
+   z-index: 3;
+ }
+
+ .evidence-card {
+   background: #fcfaf2;
+   padding: 8px 8px 10px;
+   box-shadow: 2px 4px 10px rgba(0,0,0,0.55);
+   border: 1px solid #d1c7b0;
+   position: relative;
+   transition: transform 0.15s;
+   cursor: pointer;
+ }
+
+ .evidence-card:nth-child(odd) {
+   transform: rotate(-2.5deg);
+ }
+ .evidence-card:nth-child(even) {
+   transform: rotate(2.2deg) translateY(8px);
+ }
+ .evidence-card:active {
+   transform: scale(0.97);
+ }
+
+ /* КРАСНАЯ КАНЦЕЛЯРСКАЯ КНОПКА-ГВОЗДИК */
+ .red-pin {
+   width: 14px;
+   height: 14px;
+   border-radius: 50%;
+   background: radial-gradient(circle at 35% 35%, #ff6b66, #b81410 70%, #5e0705);
+   box-shadow: 1px 3px 4px rgba(0,0,0,0.65);
+   position: absolute;
+   top: -6px;
+   left: 50%;
+   transform: translateX(-50%);
+   z-index: 4;
+ }
+
+ /* СИНЯЯ ИЗОЛЕНТА НА УГЛУ КАК НА 1-М ФОТО */
+ .blue-tape {
+   position: absolute;
+   top: -5px;
+   right: 8px;
+   width: 24px;
+   height: 9px;
+   background: rgba(32, 92, 184, 0.85);
+   transform: rotate(18deg);
+   box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+ }
+
+ .card-photo-strip {
+   display: flex;
+   align-items: center;
+   gap: 7px;
+   border-bottom: 1px dashed #b8ad96;
+   padding-bottom: 6px;
+   margin-bottom: 5px;
+ }
+
+ .suspect-mini-ava {
+   width: 30px;
+   height: 30px;
+   background: #2b2623;
+   color: #f4eedc;
    font-weight: bold;
- }
-
- .type-text {
    font-size: 13px;
-   line-height: 1.45;
-   margin-bottom: 12px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   border: 1.5px solid #fff;
+   box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+   flex-shrink: 0;
+   overflow: hidden;
  }
 
- .highlight {
-   background: var(--marker-yellow);
-   padding: 0 3px;
-   font-weight: bold;
+ .suspect-mini-ava img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
  }
 
+ .suspect-name {
+   font-size: 11px;
+   font-weight: 900;
+   line-height: 1.2;
+   word-break: break-word;
+ }
+
+ .suspect-rank {
+   font-size: 9px;
+   color: var(--ink-faded);
+ }
+
+ .card-score-row {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   margin-top: 4px;
+ }
+
+ .card-percent {
+   font-size: 15px;
+   font-weight: 900;
+ }
+
+ .card-stamp {
+   font-size: 8px;
+   font-weight: 900;
+   padding: 1px 4px;
+   border: 1.5px solid var(--stamp-red);
+   color: var(--stamp-red);
+   text-transform: uppercase;
+   transform: rotate(-4deg);
+ }
+
+ .card-stamp.ok {
+   border-color: var(--stamp-green);
+   color: var(--stamp-green);
+ }
+
+ /* КНОПКИ И ПОЛЯ */
  .btn-detective {
    width: 100%;
    background: var(--ink-black);
    color: var(--paper-sheet);
    border: 2px solid var(--ink-black);
-   padding: 12px 14px;
+   padding: 12px;
    font-family: var(--font-typewriter);
-   font-size: 13px;
+   font-size: 12px;
    font-weight: bold;
    text-transform: uppercase;
-   letter-spacing: 0.8px;
    cursor: pointer;
-   margin-bottom: 10px;
-   transition: transform 0.1s, background 0.15s;
+   margin-bottom: 9px;
    display: flex;
    align-items: center;
    justify-content: center;
    gap: 8px;
+   box-shadow: 0 3px 0 #5e5549;
  }
 
  .btn-detective:active {
-   transform: scale(0.98);
- }
-
- .btn-outline {
-   background: transparent;
-   color: var(--ink-black);
-   border: 1.5px solid var(--ink-black);
+   transform: translateY(2px);
+   box-shadow: 0 1px 0 #5e5549;
  }
 
  .btn-red {
    background: var(--stamp-red);
-   border-color: var(--stamp-red);
+   border-color: #7d1714;
    color: #fff;
+   box-shadow: 0 3px 0 #63110e;
+ }
+
+ .btn-outline {
+   background: rgba(255,255,255,0.5);
+   color: var(--ink-black);
+   border: 1.5px solid var(--ink-black);
+   box-shadow: none;
  }
 
  .field-group {
-   margin-bottom: 14px;
-   background: rgba(255, 255, 255, 0.45);
+   margin-bottom: 12px;
+   background: rgba(255, 255, 255, 0.55);
    border: 1px solid #b8ad96;
    padding: 10px;
  }
@@ -261,21 +412,15 @@
    display: block;
  }
 
- input[type="text"], textarea {
+ input[type="text"] {
    width: 100%;
-   background: #fcf9f0;
+   background: #fffdf7;
    border: 1px solid #8a7f6d;
    border-bottom: 2px solid var(--ink-black);
-   padding: 8px 10px;
+   padding: 8px;
    font-family: var(--font-typewriter);
    font-size: 13px;
    color: var(--ink-black);
-   outline: none;
- }
-
- input[type="text"]:focus {
-   background: #fff;
-   border-color: var(--stamp-red);
  }
 
  .option-edit-row {
@@ -286,8 +431,8 @@
  }
 
  .radio-stamp {
-   width: 22px;
-   height: 22px;
+   width: 20px;
+   height: 20px;
    accent-color: var(--stamp-green);
    cursor: pointer;
    flex-shrink: 0;
@@ -297,22 +442,7 @@
    border: 1.5px solid var(--ink-black);
    background: #faf6eb;
    padding: 12px;
-   margin-bottom: 14px;
-   position: relative;
- }
-
- .q-number {
-   font-size: 11px;
-   font-weight: bold;
-   color: var(--stamp-red);
-   text-transform: uppercase;
-   margin-bottom: 4px;
- }
-
- .q-text {
-   font-size: 15px;
-   font-weight: bold;
-   line-height: 1.4;
+   margin-bottom: 12px;
  }
 
  .answer-btn {
@@ -320,7 +450,7 @@
    text-align: left;
    background: #fffdf7;
    border: 1.5px solid #6e6558;
-   padding: 11px 12px;
+   padding: 11px;
    margin-bottom: 8px;
    font-family: var(--font-typewriter);
    font-size: 13px;
@@ -329,8 +459,7 @@
    cursor: pointer;
    display: flex;
    align-items: center;
-   gap: 10px;
-   transition: all 0.15s;
+   gap: 8px;
  }
 
  .answer-btn.correct {
@@ -350,90 +479,37 @@
    height: 10px;
    background: #d6ccb6;
    border: 1px solid var(--ink-black);
-   margin-bottom: 14px;
-   overflow: hidden;
+   margin-bottom: 12px;
  }
 
  .polygraph-fill {
    height: 100%;
    width: 0%;
    background: var(--stamp-green);
-   transition: width 0.3s ease, background 0.3s ease;
+   transition: width 0.3s;
  }
 
  .verdict-stamp-box {
-   border: 4px double var(--stamp-red);
+   border: 3px double var(--stamp-red);
    color: var(--stamp-red);
    padding: 10px;
    text-align: center;
-   transform: rotate(-2deg);
-   margin: 12px 0 16px;
-   background: rgba(184, 41, 37, 0.05);
+   transform: rotate(-1.5deg);
+   margin-bottom: 10px;
+   background: rgba(184, 41, 37, 0.06);
  }
 
  .verdict-stamp-box.trusted {
    border-color: var(--stamp-green);
    color: var(--stamp-green);
-   background: rgba(30, 107, 56, 0.06);
- }
-
- .verdict-title {
-   font-size: 18px;
-   font-weight: 900;
-   letter-spacing: 1.5px;
-   text-transform: uppercase;
- }
-
- .verdict-sub {
-   font-size: 12px;
-   margin-top: 4px;
-   font-weight: bold;
- }
-
- .leaderboard-table {
-   width: 100%;
-   border-collapse: collapse;
-   margin-top: 8px;
-   font-size: 12px;
- }
-
- .leaderboard-table th {
-   text-align: left;
-   border-bottom: 2px solid var(--ink-black);
-   padding: 5px 4px;
-   font-size: 10px;
-   text-transform: uppercase;
-   color: var(--ink-faded);
- }
-
- .leaderboard-table td {
-   padding: 7px 4px;
-   border-bottom: 1px dashed #9e937e;
- }
-
- .rank-tag {
-   font-weight: 900;
- }
-
- .redacted {
-   background: var(--ink-black);
-   color: var(--ink-black);
-   padding: 0 6px;
-   user-select: none;
-   cursor: pointer;
-   border-radius: 2px;
- }
-
- .redacted.revealed {
-   background: var(--marker-yellow);
-   color: var(--ink-black);
+   background: rgba(30, 107, 56, 0.07);
  }
 
  .modal-overlay {
    display: none;
    position: fixed;
    inset: 0;
-   background: rgba(10, 9, 8, 0.82);
+   background: rgba(10, 9, 8, 0.85);
    z-index: 100;
    align-items: center;
    justify-content: center;
@@ -442,108 +518,99 @@
  .modal-overlay.active {
    display: flex;
  }
-
  .modal-card {
    background: var(--paper-sheet);
    border: 2px solid var(--ink-black);
-   max-width: 400px;
+   max-width: 390px;
    width: 100%;
-   padding: 18px;
-   box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+   padding: 16px;
+ }
+
+ .highlight {
+   background: var(--marker-yellow);
+   padding: 0 3px;
+   font-weight: bold;
  }
 </style>
 </head>
 <body>
 
+<!-- ПАНЕЛЬ АВТОРИЗАЦИИ TELEGRAM -->
+<div class="tg-auth-bar">
+ <div class="tg-user-info">
+   <div class="tg-avatar" id="headerAvatar">🕵️</div>
+   <div>
+     <div style="font-size: 12px; font-weight: bold;" id="headerUserName">Загрузка профиля...</div>
+     <div style="font-size: 10px; color: #bfa87e;" id="headerUserTag">@telegram_id</div>
+   </div>
+ </div>
+ <div class="tg-status-pill" id="authBadge" onclick="manualTelegramLogin()">TG АККАУНТ</div>
+</div>
+
 <div class="folder-wrapper">
- <div class="folder-tab">АРХИВ ОТДЕЛА РАССЛЕДОВАНИЙ // ФОРМА 4-Б</div>
+ <div class="folder-tab">СЕКРЕТНЫЙ АРХИВ // ДОСКА УЛИК</div>
  <div class="dossier-sheet">
-   <div class="paperclip"></div>
 
    <div class="top-header">
      <div>
-       <div class="case-meta" id="caseCode">ДЕЛО № 849-А • СОВЕРШЕННО СЕКРЕТНО</div>
-       <div class="case-title" id="headerTitle">ДЕТЕКТОР ДРУЖБЫ</div>
+       <div class="case-meta" id="caseCode">ДЕЛО № 001 • АКТИВНЫЙ РОЗЫСК</div>
+       <div class="case-title">ДЕТЕКТОР ДРУЖБЫ</div>
      </div>
-     <div class="stamp-badge" id="topStamp">ДЛЯ СЛУЖЕБНОГО ПОЛЬЗОВАНИЯ</div>
+     <div class="stamp-badge">СОВЕРШЕННО СЕКРЕТНО</div>
    </div>
 
-   <!-- ЭКРАН 1: ГЛАВНАЯ / ПРИЕМНАЯ ОТДЕЛА -->
+   <!-- ЭКРАН 1: ГЛАВНАЯ + ДОСКА УЛИК (ОБЩИЙ РЕЙТИНГ) -->
    <div id="screenHome" class="screen active">
-     <div class="photo-card">
-       <div class="mugshot">
-         <div class="mugshot-lines"></div>
-         🕵️‍♂️
-         <div class="mugshot-id" id="userBadgeId">АГЕНТ #01</div>
-       </div>
-       <div style="font-size: 12px; line-height: 1.4;">
-         <strong>ОБЪЕКТ:</strong> <span id="tgUserName">Неизвестный детектив</span><br>
-         <strong>ДОПУСК:</strong> Уровень «Следователь»<br>
-         <strong>СТАТУС:</strong> <span class="highlight">Готов к допросу</span>
-       </div>
-     </div>
-
-     <p class="type-text">
-       Составьте личное <span class="highlight">секретное досье</span> из 5 контрольных вопросов о себе. Отправьте ссылку друзьям — система проверит их на детекторе лжи и занесёт в <strong>общий реестр подозреваемых</strong>.
+     <p style="font-size: 12px; line-height: 1.4; margin-bottom: 10px;">
+       Создай своё досье, скинь ссылку друзьям — каждый прошедший прикрепляется <span class="highlight">красной нитью на доску расследования</span>, и все видят результаты друг друга!
      </p>
 
-     <button class="btn-detective" onclick="openBuilder()">
-       🗂️ ЗАВЕСТИ НОВОЕ ДОСЬЕ (СОЗДАТЬ ТЕСТ)
+     <button type="button" class="btn-detective btn-red" id="btnOpenBuilder">
+       🗂️ СОЗДАТЬ СВОЙ ТЕСТ (ДОСЬЕ)
      </button>
 
-     <button class="btn-detective btn-outline" onclick="startDemoInterrogation()">
-       🔍 ПРОЙТИ ТЕСТОВОЕ ДЕЛО (ДЕМО ДОПРОС)
+     <button type="button" class="btn-detective btn-outline" id="btnStartCurrentCase">
+       🔍 ПРОЙТИ ТЕКУЩЕЕ ДЕЛО (<span id="currentAuthorSpan">Агента</span>)
      </button>
 
-     <div style="margin-top: 16px; border-top: 1.5px solid var(--ink-black); padding-top: 10px;">
-       <div style="display:flex; justify-content:space-between; align-items:center;">
-         <span class="field-label" style="margin:0;">📋 ОБЩИЙ РЕЙТИНГ ПОСЛЕДНЕГО ДЕЛА:</span>
-         <span style="font-size:10px; color:var(--stamp-red); font-weight:bold;">● LIVE БАЗА</span>
-       </div>
-       <table class="leaderboard-table" id="homeLeaderboard">
-         <thead>
-           <tr>
-             <th>№</th>
-             <th>Фигурант</th>
-             <th>Вердикт</th>
-             <th>Точность</th>
-           </tr>
-         </thead>
-         <tbody></tbody>
-       </table>
+     <!-- ДОСКА РАССЛЕДОВАНИЯ С КРАСНЫМИ НИТКАМИ -->
+     <div class="cork-board" id="homeBoardContainer">
+       <div class="board-header-note" id="homeBoardTitle">📌 ДОСКА ПОДОЗРЕВАЕМЫХ: ДЕЛО #001</div>
+       <svg class="strings-svg" id="homeStringsSvg"></svg>
+       <div class="pinned-grid" id="homePinnedGrid"></div>
      </div>
    </div>
 
-   <!-- ЭКРАН 2: КОНСТРУКТОР ДОСЬЕ (СВОИ ВОПРОСЫ И ОТВЕТЫ) -->
+   <!-- ЭКРАН 2: КОНСТРУКТОР ДОСЬЕ -->
    <div id="screenBuilder" class="screen">
-     <p class="type-text" style="font-size: 12px;">
-       Впишите свои вопросы и 4 варианта ответа. Отметьте кружком <span class="highlight">истинный факт</span> — по нему будет сверяться детектор.
+     <p style="font-size: 12px; margin-bottom: 10px;">
+       Впиши свои вопросы и 4 ответа. Отметь кружком <span class="highlight">правильный вариант</span>.
      </p>
 
      <div class="field-group">
-       <label class="field-label">Позывной / Имя автора досье:</label>
-       <input type="text" id="authorInput" placeholder="Например: Агент Иван">
+       <label class="field-label">Твоё имя / позывной в деле:</label>
+       <input type="text" id="authorInput" placeholder="Имя из Telegram">
      </div>
 
      <div id="builderQuestionsContainer"></div>
 
-     <button class="btn-detective btn-outline" onclick="addNewQuestionSlot()">
-       ➕ ДОБАВИТЬ ЕЩЁ ОДИН ВОПРОС В ДЕЛО
+     <button type="button" class="btn-detective btn-outline" id="btnAddQuestion">
+       ➕ ДОБАВИТЬ ЕЩЁ ВОПРОС
      </button>
 
-     <button class="btn-detective btn-red" onclick="saveAndPublishDossier()">
-       🔏 ЗАПЕЧАТАТЬ ДОСЬЕ И ПОЛУЧИТЬ ССЫЛКУ
+     <button type="button" class="btn-detective btn-red" id="btnSaveCase">
+       🔏 ЗАПЕЧАТАТЬ ДЕЛО И ПОЛУЧИТЬ ССЫЛКУ
      </button>
 
-     <button class="btn-detective btn-outline" onclick="showScreen('screenHome')">
-       ← ВЕРНУТЬСЯ В АРХИВ
+     <button type="button" class="btn-detective btn-outline" id="btnBackHome1">
+       ← НАЗАД К ДОСКЕ УЛИК
      </button>
    </div>
 
    <!-- ЭКРАН 3: ДОПРОС (ПРОХОЖДЕНИЕ ТЕСТА) -->
    <div id="screenQuiz" class="screen">
      <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; margin-bottom:4px;">
-       <span id="interrogationSubject">ДОПРОС ПО ДЕЛУ: АВТОР</span>
+       <span id="interrogationSubject">ДОПРОС</span>
        <span id="trustPercentLabel">ДОВЕРИЕ: 0%</span>
      </div>
      <div class="polygraph-bar">
@@ -551,76 +618,79 @@
      </div>
 
      <div class="question-box">
-       <div class="q-number" id="quizStepLabel">УЛИКА № 1 ИЗ 5</div>
-       <div class="q-text" id="quizQuestionText">Текст вопроса...</div>
+       <div style="font-size:11px; font-weight:bold; color:var(--stamp-red); margin-bottom:4px;" id="quizStepLabel">УЛИКА 1 ИЗ 3</div>
+       <div style="font-size:15px; font-weight:bold;" id="quizQuestionText">Вопрос...</div>
      </div>
 
      <div id="quizOptionsContainer"></div>
-
-     <div style="font-size: 11px; color: var(--ink-faded); text-align: center; margin-top: 10px;">
-       ⚠️ Внимание: каждая ошибка фиксируется в протоколе.
-     </div>
    </div>
 
-   <!-- ЭКРАН 4: ФИНАЛЬНЫЙ ВЕРДИКТ И ОБЩИЙ РЕЙТИНГ -->
+   <!-- ЭКРАН 4: ФИНАЛЬНЫЙ ВЕРДИКТ + ОБЩАЯ ДОСКА УЛИК -->
    <div id="screenResult" class="screen">
      <div class="verdict-stamp-box" id="verdictBox">
-       <div class="verdict-title" id="verdictTitle">ДЕЛО ЗАКРЫТО</div>
-       <div class="verdict-sub" id="verdictSub">СОВПАДЕНИЕ ПОКАЗАНИЙ: 80%</div>
+       <div style="font-size:17px; font-weight:900;" id="verdictTitle">ДЕЛО ЗАКРЫТО</div>
+       <div style="font-size:12px; font-weight:bold; margin-top:3px;" id="verdictSub">СОВПАДЕНИЕ: 100%</div>
      </div>
 
-     <p class="type-text" id="verdictComment" style="font-size: 12px;"></p>
+     <p style="font-size: 12px; margin-bottom: 10px;" id="verdictComment"></p>
 
-     <button class="btn-detective btn-red" onclick="shareCaseLink()">
-       📨 ОТПРАВИТЬ ССЫЛКУ ДРУЗЬЯМ В ЧАТ
+     <button type="button" class="btn-detective btn-red" id="btnShareCase">
+       📨 ОТПРАВИТЬ ССЫЛКУ ДРУЗЬЯМ В TELEGRAM
      </button>
 
-     <button class="btn-detective btn-outline" onclick="openXrayModal()">
-       🔦 РЕНТГЕН ОТВЕТОВ (ГДЕ БЫЛИ ОШИБКИ?)
-     </button>
-
-     <div style="margin-top: 14px; border-top: 2px solid var(--ink-black); padding-top: 10px;">
-       <div class="field-label">🏆 ОБЩИЙ РЕЙТИНГ ВСЕХ, КТО ПРОШЁЛ ЭТО ДЕЛО:</div>
-       <table class="leaderboard-table" id="resultLeaderboard">
-         <thead>
-           <tr>
-             <th>№</th>
-             <th>Подозреваемый</th>
-             <th>Статус</th>
-             <th>Балл</th>
-           </tr>
-         </thead>
-         <tbody></tbody>
-       </table>
+     <!-- ДОСКА РАССЛЕДОВАНИЯ ВСЕХ ПРОШЕДШИХ -->
+     <div class="cork-board" id="resultBoardContainer">
+       <div class="board-header-note" id="resultBoardTitle">📌 ОБЩАЯ ДОСКА ПРОШЕДШИХ ТЕСТ</div>
+       <svg class="strings-svg" id="resultStringsSvg"></svg>
+       <div class="pinned-grid" id="resultPinnedGrid"></div>
      </div>
 
-     <button class="btn-detective" style="margin-top: 14px;" onclick="openBuilder()">
+     <button type="button" class="btn-detective" id="btnCreateOwnFromResult">
        🗂️ СОЗДАТЬ СВОЁ ДОСЬЕ
+     </button>
+
+     <button type="button" class="btn-detective btn-outline" id="btnBackHome2">
+       ← НА ГЛАВНУЮ
      </button>
    </div>
 
  </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: РЕНТГЕН ОТВЕТОВ (МОНЕТИЗАЦИЯ) -->
-<div class="modal-overlay" id="xrayModal">
+<!-- МОДАЛЬНОЕ ОКНО: ЕСЛИ ОТКРЫТО В ОБЫЧНОМ БРАУЗЕРЕ БЕЗ TG -->
+<div class="modal-overlay" id="loginModal">
  <div class="modal-card">
-   <div class="stamp-badge" style="margin-bottom:8px; display:inline-block;">СЕКРЕТНЫЙ ДОСТУП</div>
-   <h3 style="font-size:15px; margin-bottom:8px;">РАСКРЫТИЕ ПРОТОКОЛА ДОПРОСА</h3>
-   <p style="font-size:12px; line-height:1.4; margin-bottom:12px;">
-     Система скрыла точные ответы, на которых ошибся подозреваемый. Вы можете снять гриф секретности:
+   <div class="stamp-badge" style="display:inline-block; margin-bottom:8px;">ИДЕНТИФИКАЦИЯ</div>
+   <h3 style="font-size:15px; margin-bottom:8px;">ВХОД В СИСТЕМУ ДОСЬЕ</h3>
+   <p style="font-size:12px; line-height:1.4; margin-bottom:10px;">
+     При запуске внутри Telegram ваш аккаунт подтягивается автоматически. Если вы открыли сайт в браузере, введите свой никнейм Telegram:
    </p>
-   <div id="xrayList" style="font-size:11px; background:#ebe3ce; padding:8px; margin-bottom:12px; max-height:180px; overflow-y:auto;"></div>
-   <button class="btn-detective btn-red" id="unlockXrayBtn" onclick="unlockXrayDetails()">
-     ⭐ СНЯТЬ ГРИФ СЕКРЕТНОСТИ (15 STARS / ДЕМО)
+   <input type="text" id="manualNickInput" placeholder="Например: @ivan_detective" style="margin-bottom:10px;">
+   <button type="button" class="btn-detective btn-red" id="btnConfirmManualLogin">
+     ✅ ПОДТВЕРДИТЬ ЛИЧНОСТЬ
    </button>
-   <button class="btn-detective btn-outline" onclick="closeXrayModal()">
-     ЗАКРЫТЬ ПАПКУ
+   <button type="button" class="btn-detective btn-outline" id="btnCloseLoginModal">
+     ОТМЕНА
    </button>
  </div>
 </div>
 
 <script>
+ // =========================================================================
+ // НАСТРОЙКИ БОТА И ОБЛАЧНОЙ БАЗЫ SUPABASE (ДЛЯ ОБЩЕГО РЕЙТИНГА ВСЕХ ДРУЗЕЙ)
+ // =========================================================================
+ const BOT_USERNAME = 'ВАШ_БОТ_USERNAME'; // <-- Впишите username вашего бота БЕЗ @
+ const SUPABASE_URL = ''; // <-- Вставьте Project URL из Supabase (когда создадите)
+ const SUPABASE_KEY = ''; // <-- Вставьте anon public key из Supabase
+
+ let supabaseClient = null;
+ if (SUPABASE_URL && SUPABASE_KEY && window.supabase) {
+   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ }
+
+ // =========================================================================
+ // АВТОРИЗАЦИЯ ЧЕРЕЗ TELEGRAM WEBAPP
+ // =========================================================================
  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
  if (tg) {
    tg.ready();
@@ -628,105 +698,326 @@
  }
 
  function haptic(type) {
-   if (!tg || !tg.HapticFeedback) return;
-   if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
-   else if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
-   else tg.HapticFeedback.impactOccurred('medium');
+   try {
+     if (!tg || !tg.HapticFeedback) return;
+     if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+     else if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
+     else tg.HapticFeedback.impactOccurred('medium');
+   } catch (e) {}
  }
 
- const currentUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
-   ? tg.initDataUnsafe.user
-   : { id: 1001, first_name: 'Детектив', username: 'agent_007' };
+ let currentUser = {
+   id: 'guest_' + Math.floor(1000 + Math.random() * 9000),
+   name: 'Гость (Нажми для входа)',
+   username: '',
+   photo_url: '',
+   isTelegram: false
+ };
 
- document.getElementById('tgUserName').textContent = currentUser.first_name;
- document.getElementById('userBadgeId').textContent = 'ID-' + String(currentUser.id).slice(-4);
- document.getElementById('authorInput').value = currentUser.first_name;
+ function initUserAuth() {
+   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+     const u = tg.initDataUnsafe.user;
+     currentUser = {
+       id: String(u.id),
+       name: [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Агент Telegram',
+       username: u.username ? '@' + u.username : 'ID: ' + u.id,
+       photo_url: u.photo_url || '',
+       isTelegram: true
+     };
+   } else {
+     const savedManual = localStorage.getItem('detective_manual_user');
+     if (savedManual) {
+       currentUser = JSON.parse(savedManual);
+     }
+   }
+   updateAuthUI();
+ }
 
- // Базовые заготовки вопросов (пользователь может редактировать любые слова и варианты)
+ function updateAuthUI() {
+   document.getElementById('headerUserName').textContent = currentUser.name;
+   document.getElementById('headerUserTag').textContent = currentUser.username || 'Не авторизован';
+   const avaEl = document.getElementById('headerAvatar');
+   if (currentUser.photo_url) {
+     avaEl.innerHTML = `<img src="${currentUser.photo_url}" alt="ava">`;
+   } else {
+     avaEl.textContent = currentUser.name.charAt(0).toUpperCase();
+   }
+
+   const badge = document.getElementById('authBadge');
+   if (currentUser.isTelegram) {
+     badge.textContent = '✓ TG ВЕРИФИЦИРОВАН';
+     badge.className = 'tg-status-pill';
+   } else {
+     badge.textContent = 'ВОЙТИ В TG';
+     badge.className = 'tg-status-pill guest';
+   }
+
+   const authorField = document.getElementById('authorInput');
+   if (authorField && !authorField.value) {
+     authorField.value = currentUser.name;
+   }
+ }
+
+ function manualTelegramLogin() {
+   if (currentUser.isTelegram) {
+     alert(`Вы уже вошли через официальный аккаунт Telegram:
+${currentUser.name} (${currentUser.username})`);
+     return;
+   }
+   document.getElementById('loginModal').classList.add('active');
+ }
+
+ // =========================================================================
+ // КОДИРОВАНИЕ ТЕСТА В ССЫЛКУ (ЧТОБЫ ДРУЗЬЯ СРАЗУ ОТКРЫВАЛИ ВАШИ ВОПРОСЫ)
+ // =========================================================================
+ function encodeCaseToParam(caseObj) {
+   try {
+     const json = JSON.stringify(caseObj);
+     const utf8Bytes = new TextEncoder().encode(json);
+     let binary = '';
+     utf8Bytes.forEach(b => binary += String.fromCharCode(b));
+     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+   } catch (e) {
+     return '';
+   }
+ }
+
+ function decodeCaseFromParam(param) {
+   try {
+     let base64 = param.replace(/-/g, '+').replace(/_/g, '/');
+     while (base64.length % 4) base64 += '=';
+     const binary = atob(base64);
+     const bytes = new Uint8Array(binary.length);
+     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+     const json = new TextDecoder().decode(bytes);
+     return JSON.parse(json);
+   } catch (e) {
+     return null;
+   }
+ }
+
+ // =========================================================================
+ // БАЗА ДАННЫХ ДЕЛ И ОБЩЕГО РЕЙТИНГА (SUPABASE + ЛОКАЛЬНЫЙ РЕЗЕРВ)
+ // =========================================================================
  let draftQuestions = [
    {
-     q: 'Что я выберу, если внезапно освободится вечер пятницы?',
-     options: ['Лягу спать в 21:00', 'Пойду гулять до утра', 'Буду залипать в сериал/игры', 'Уеду за город'],
+     q: 'Что я выберу в пятницу вечером, если все дела сделаны?',
+     options: ['Лягу спать пораньше', 'Пойду гулять до утра', 'Буду залипать в игры/сериал', 'Уеду за город'],
      correct: 2
    },
    {
-     q: 'Моя главная слабость, на которой меня легко подловить?',
-     options: ['Вкусная еда ночью', 'Спонтанные покупки', 'Не могу отказать друзьям', 'Постоянно опаздываю'],
+     q: 'На чём меня проще всего подловить?',
+     options: ['Вкусная еда ночью', 'Спонтанные покупки', 'Не умею отказывать друзьям', 'Постоянно опаздываю'],
      correct: 0
    },
    {
-     q: 'Если я выиграю миллион, куда уйдёт первая половина?',
-     options: ['На тачку или технику', 'Вложу в свой проект/бизнес', 'На путешествие', 'Спрячу под матрас'],
+     q: 'Куда уйдёт половина, если я внезапно выиграю миллион?',
+     options: ['На машину или гаджеты', 'В свой проект / бизнес', 'На большое путешествие', 'В заначку под матрас'],
      correct: 1
    }
  ];
 
- // Хранилище дел и общего рейтинга (в следующей версии подключим к Supabase)
- const STORAGE_KEY_CASE = 'detective_active_case_v1';
- const STORAGE_KEY_BOARD = 'detective_leaderboard_v1';
+ let activeCase = {
+   id: 'CASE-704',
+   author: 'Агент Смит',
+   questions: draftQuestions
+ };
 
- function getSavedCase() {
-   const raw = localStorage.getItem(STORAGE_KEY_CASE);
-   if (raw) return JSON.parse(raw);
-   return {
-     caseId: 'CASE-' + Math.floor(1000 + Math.random() * 9000),
-     author: 'Агент Смит',
-     questions: draftQuestions
-   };
- }
-
- function getLeaderboard(caseId) {
-   const raw = localStorage.getItem(STORAGE_KEY_BOARD);
-   const all = raw ? JSON.parse(raw) : {};
-   if (!all[caseId]) {
-     all[caseId] = [
-       { name: 'Макс (Свой человек)', score: 100, status: 'ДОПУЩЕН' },
-       { name: 'Алина', score: 67, status: 'ПОД НАБЛЮДЕНИЕМ' },
-       { name: 'Димон', score: 33, status: 'ПОДОЗРЕВАЕМЫЙ' }
-     ];
-     localStorage.setItem(STORAGE_KEY_BOARD, JSON.stringify(all));
+ async function loadActiveCase() {
+   // 1. Проверяем, перешёл ли друг по ссылке ?startapp=... или ?case=...
+   let startParam = '';
+   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+     startParam = tg.initDataUnsafe.start_param;
+   } else {
+     const urlParams = new URLSearchParams(window.location.search);
+     startParam = urlParams.get('tgWebAppStartParam') || urlParams.get('case') || '';
    }
-   return all[caseId].sort((a, b) => b.score - a.score);
+
+   if (startParam) {
+     if (startParam.startsWith('data_')) {
+       const decoded = decodeCaseFromParam(startParam.slice(5));
+       if (decoded && decoded.questions) {
+         activeCase = decoded;
+         localStorage.setItem('detective_saved_case', JSON.stringify(activeCase));
+         return;
+       }
+     } else if (supabaseClient) {
+       const { data } = await supabaseClient
+         .from('cases')
+         .select('*')
+         .eq('id', startParam)
+         .single();
+       if (data) {
+         activeCase = { id: data.id, author: data.author, questions: data.questions };
+         return;
+       }
+     }
+   }
+
+   const local = localStorage.getItem('detective_saved_case');
+   if (local) {
+     activeCase = JSON.parse(local);
+   }
  }
 
- function saveScoreToLeaderboard(caseId, playerName, score, status) {
-   const raw = localStorage.getItem(STORAGE_KEY_BOARD);
-   const all = raw ? JSON.parse(raw) : {};
-   if (!all[caseId]) all[caseId] = [];
-   all[caseId].push({ name: playerName, score: score, status: status });
-   all[caseId].sort((a, b) => b.score - a.score);
-   localStorage.setItem(STORAGE_KEY_BOARD, JSON.stringify(all));
+ async function saveCaseToCloud(caseObj) {
+   localStorage.setItem('detective_saved_case', JSON.stringify(caseObj));
+   if (supabaseClient) {
+     await supabaseClient.from('cases').upsert({
+       id: caseObj.id,
+       author: caseObj.author,
+       questions: caseObj.questions
+     });
+   }
  }
 
- function renderLeaderboardTable(tableId, caseId) {
-   const tbody = document.querySelector(`#${tableId} tbody`);
-   const list = getLeaderboard(caseId);
-   tbody.innerHTML = '';
-   list.forEach((item, idx) => {
-     const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-     const color = item.score >= 80 ? 'var(--stamp-green)' : item.score >= 50 ? 'var(--ink-black)' : 'var(--stamp-red)';
-     const tr = document.createElement('tr');
-     tr.innerHTML = `
-       <td class="rank-tag">${medal}</td>
-       <td><strong>${escapeHtml(item.name)}</strong></td>
-       <td style="font-size:10px; color:${color}; font-weight:bold;">${item.status}</td>
-       <td style="font-weight:900;">${item.score}%</td>
+ async function fetchBoardResults(caseId) {
+   if (supabaseClient) {
+     const { data, error } = await supabaseClient
+       .from('results')
+       .select('*')
+       .eq('case_id', caseId)
+       .order('score', { ascending: false });
+     if (!error && data) return data;
+   }
+
+   const raw = localStorage.getItem('detective_board_' + caseId);
+   if (raw) {
+     return JSON.parse(raw).sort((a, b) => b.score - a.score);
+   }
+
+   const demoData = [
+     { player_name: 'Макс Волков', player_tag: '@max_v', photo_url: '', score: 100, verdict: 'СВОЙ ЧЕЛОВЕК' },
+     { player_name: 'Алина К.', player_tag: '@alina_k', photo_url: '', score: 67, verdict: 'ПОД НАБЛЮДЕНИЕМ' },
+     { player_name: 'Димон', player_tag: '@dimon_77', photo_url: '', score: 33, verdict: 'ПОДОЗРЕВАЕМЫЙ' }
+   ];
+   localStorage.setItem('detective_board_' + caseId, JSON.stringify(demoData));
+   return demoData;
+ }
+
+ async function savePlayerResult(caseId, resultObj) {
+   if (supabaseClient) {
+     await supabaseClient.from('results').insert({
+       case_id: caseId,
+       player_id: currentUser.id,
+       player_name: resultObj.player_name,
+       player_tag: resultObj.player_tag,
+       photo_url: resultObj.photo_url,
+       score: resultObj.score,
+       verdict: resultObj.verdict
+     });
+   }
+
+   const list = await fetchBoardResults(caseId);
+   list.push(resultObj);
+   list.sort((a, b) => b.score - a.score);
+   localStorage.setItem('detective_board_' + caseId, JSON.stringify(list));
+ }
+
+ // =========================================================================
+ // ОТРИСОВКА ДОСКИ УЛИК С КРАСНЫМИ НИТКАМИ (КАК НА ФОТО)
+ // =========================================================================
+ async function renderDetectiveBoard(gridId, svgId, titleId) {
+   const grid = document.getElementById(gridId);
+   const svg = document.getElementById(svgId);
+   const titleEl = document.getElementById(titleId);
+
+   titleEl.textContent = `📌 ДОСКА ПОДОЗРЕВАЕМЫХ: ${activeCase.author.toUpperCase()} (${activeCase.id})`;
+   const results = await fetchBoardResults(activeCase.id);
+
+   grid.innerHTML = '';
+   svg.innerHTML = '';
+
+   if (results.length === 0) {
+     grid.innerHTML = '<div style="grid-column:1/-1; background:#fffdf7; padding:12px; text-align:center; font-size:12px;">Пока никто не прошёл допрос. Будь первым!</div>';
+     return;
+   }
+
+   results.forEach((item, index) => {
+     const card = document.createElement('div');
+     card.className = 'evidence-card';
+     const isGood = item.score >= 75;
+     const medal = index === 0 ? '🥇 #1' : index === 1 ? '🥈 #2' : index === 2 ? '🥉 #3' : `#${index + 1}`;
+     const avaContent = item.photo_url
+       ? `<img src="${escapeHtml(item.photo_url)}" alt="">`
+       : escapeHtml((item.player_name || '?').charAt(0).toUpperCase());
+
+     card.innerHTML = `
+       <div class="red-pin"></div>
+       ${index % 2 === 1 ? '<div class="blue-tape"></div>' : ''}
+       <div class="card-photo-strip">
+         <div class="suspect-mini-ava">${avaContent}</div>
+         <div>
+           <div class="suspect-name">${escapeHtml(item.player_name)}</div>
+           <div class="suspect-rank">${medal} • ${escapeHtml(item.player_tag || 'TG')}</div>
+         </div>
+       </div>
+       <div class="card-score-row">
+         <span class="card-percent" style="color:${isGood ? 'var(--stamp-green)' : 'var(--stamp-red)'};">${item.score}%</span>
+         <span class="card-stamp ${isGood ? 'ok' : ''}">${escapeHtml(item.verdict)}</span>
+       </div>
      `;
-     tbody.appendChild(tr);
+     grid.appendChild(card);
+   });
+
+   // Рисуем красные нити между кнопками-гвоздиками после отрисовки карточек
+   requestAnimationFrame(() => {
+     drawRedThreads(gridId, svgId);
    });
  }
 
- function showScreen(id) {
-   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-   document.getElementById(id).classList.add('active');
-   window.scrollTo(0, 0);
+ function drawRedThreads(gridId, svgId) {
+   const grid = document.getElementById(gridId);
+   const svg = document.getElementById(svgId);
+   if (!grid || !svg) return;
+
+   const containerRect = svg.getBoundingClientRect();
+   if (containerRect.width === 0) return;
+
+   const pins = grid.querySelectorAll('.red-pin');
+   svg.innerHTML = '';
+
+   const points = [];
+   pins.forEach(pin => {
+     const r = pin.getBoundingClientRect();
+     points.push({
+       x: r.left - containerRect.left + r.width / 2,
+       y: r.top - containerRect.top + r.height / 2
+     });
+   });
+
+   for (let i = 0; i < points.length - 1; i++) {
+     const p1 = points[i];
+     const p2 = points[i + 1];
+     const midX = (p1.x + p2.x) / 2;
+     const midY = (p1.y + p2.y) / 2 + 12; // лёгкое провисание нити
+
+     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+     path.setAttribute('d', `M ${p1.x} ${p1.y} Q ${midX} ${midY} ${p2.x} ${p2.y}`);
+     path.setAttribute('stroke', '#c9221d');
+     path.setAttribute('stroke-width', '2.2');
+     path.setAttribute('fill', 'none');
+     path.setAttribute('opacity', '0.88');
+     svg.appendChild(path);
+   }
  }
 
- // КОНСТРУКТОР ВОПРОСОВ
- function openBuilder() {
-   haptic('light');
-   renderBuilderQuestions();
-   showScreen('screenBuilder');
+ // =========================================================================
+ // НАВИГАЦИЯ И КОНСТРУКТОР
+ // =========================================================================
+ function showScreen(screenId) {
+   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+   document.getElementById(screenId).classList.add('active');
+   window.scrollTo(0, 0);
+
+   if (screenId === 'screenHome') {
+     document.getElementById('caseCode').textContent = `ДЕЛО № ${activeCase.id} • АКТИВНЫЙ РОЗЫСК`;
+     document.getElementById('currentAuthorSpan').textContent = activeCase.author;
+     renderDetectiveBoard('homePinnedGrid', 'homeStringsSvg', 'homeBoardTitle');
+   }
+   if (screenId === 'screenResult') {
+     renderDetectiveBoard('resultPinnedGrid', 'resultStringsSvg', 'resultBoardTitle');
+   }
  }
 
  function renderBuilderQuestions() {
@@ -741,91 +1032,62 @@
          <div class="option-edit-row">
            <input type="radio" name="correct_${qIdx}" class="radio-stamp"
              ${item.correct === oIdx ? 'checked' : ''}
-             onchange="draftQuestions[${qIdx}].correct = ${oIdx}">
-           <input type="text" value="${escapeHtml(opt)}"
-             placeholder="Вариант ответа ${oIdx + 1}"
-             oninput="draftQuestions[${qIdx}].options[${oIdx}] = this.value">
+             data-q="${qIdx}" data-o="${oIdx}">
+           <input type="text" class="opt-input" data-q="${qIdx}" data-o="${oIdx}"
+             value="${escapeHtml(opt)}" placeholder="Вариант ${oIdx + 1}">
          </div>
        `;
      });
 
      block.innerHTML = `
-       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+       <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
          <span class="field-label" style="margin:0; color:var(--stamp-red);">УЛИКА №${qIdx + 1}</span>
-         ${draftQuestions.length > 1 ? `<span style="font-size:11px; cursor:pointer; text-decoration:underline;" onclick="removeQuestionSlot(${qIdx})">Удалить</span>` : ''}
+         ${draftQuestions.length > 1 ? `<button type="button" class="del-q-btn" data-q="${qIdx}" style="background:none; border:none; text-decoration:underline; font-family:inherit; font-size:11px; cursor:pointer;">Удалить</button>` : ''}
        </div>
-       <input type="text" value="${escapeHtml(item.q)}"
-         placeholder="Напишите свой вопрос..."
-         oninput="draftQuestions[${qIdx}].q = this.value"
-         style="font-weight:bold; margin-bottom:6px;">
-       <div style="font-size:10px; color:var(--ink-faded);">Отметьте кружком правильный ответ:</div>
+       <input type="text" class="q-title-input" data-q="${qIdx}" value="${escapeHtml(item.q)}"
+         placeholder="Впиши свой вопрос..." style="font-weight:bold; margin-bottom:6px;">
        ${optionsHtml}
      `;
      container.appendChild(block);
    });
- }
 
- function addNewQuestionSlot() {
-   haptic('light');
-   draftQuestions.push({
-     q: '',
-     options: ['', '', '', ''],
-     correct: 0
+   // Навешиваем обработчики надёжно через JS
+   container.querySelectorAll('.q-title-input').forEach(inp => {
+     inp.addEventListener('input', e => {
+       draftQuestions[Number(e.target.dataset.q)].q = e.target.value;
+     });
    });
-   renderBuilderQuestions();
+   container.querySelectorAll('.opt-input').forEach(inp => {
+     inp.addEventListener('input', e => {
+       draftQuestions[Number(e.target.dataset.q)].options[Number(e.target.dataset.o)] = e.target.value;
+     });
+   });
+   container.querySelectorAll('.radio-stamp').forEach(rad => {
+     rad.addEventListener('change', e => {
+       draftQuestions[Number(e.target.dataset.q)].correct = Number(e.target.dataset.o);
+     });
+   });
+   container.querySelectorAll('.del-q-btn').forEach(btn => {
+     btn.addEventListener('click', e => {
+       draftQuestions.splice(Number(e.target.dataset.q), 1);
+       renderBuilderQuestions();
+     });
+   });
  }
 
- function removeQuestionSlot(idx) {
-   draftQuestions.splice(idx, 1);
-   renderBuilderQuestions();
- }
-
- function saveAndPublishDossier() {
-   const author = document.getElementById('authorInput').value.trim() || 'Анонимный агент';
-   const validQuestions = draftQuestions.filter(item =>
-     item.q.trim() !== '' && item.options.every(o => o.trim() !== '')
-   );
-
-   if (validQuestions.length === 0) {
-     alert('Заполните хотя бы один вопрос и все 4 варианта ответа!');
-     return;
-   }
-
-   const newCase = {
-     caseId: 'CASE-' + Math.floor(1000 + Math.random() * 9000),
-     author: author,
-     questions: validQuestions
-   };
-
-   localStorage.setItem(STORAGE_KEY_CASE, JSON.stringify(newCase));
-   haptic('success');
-   activeCase = newCase;
-   document.getElementById('caseCode').textContent = `ДЕЛО № ${newCase.caseId} • ОФОРМЛЕНО`;
-   startInterrogation(newCase);
- }
-
- // ЛОГИКА ДОПРОСА
- let activeCase = getSavedCase();
+ // =========================================================================
+ // ЛОГИКА ПРОХОЖДЕНИЯ ТЕСТА (ДОПРОСА)
+ // =========================================================================
  let currentStep = 0;
  let correctCount = 0;
- let userAnswersLog = [];
  let isLocked = false;
 
- function startDemoInterrogation() {
-   haptic('light');
-   activeCase = getSavedCase();
-   startInterrogation(activeCase);
- }
-
- function startInterrogation(caseObj) {
-   activeCase = caseObj;
+ function startInterrogation() {
+   haptic('medium');
    currentStep = 0;
    correctCount = 0;
-   userAnswersLog = [];
    isLocked = false;
-
-   document.getElementById('caseCode').textContent = `ДЕЛО № ${caseObj.caseId} • ДОПРОС`;
-   document.getElementById('interrogationSubject').textContent = `ОБЪЕКТ: ${caseObj.author.toUpperCase()}`;
+   document.getElementById('interrogationSubject').textContent = `ДЕЛО: ${activeCase.author.toUpperCase()}`;
    updatePolygraph(0);
    renderQuizStep();
    showScreen('screenQuiz');
@@ -833,10 +1095,9 @@
 
  function updatePolygraph(percent) {
    const fill = document.getElementById('polygraphFill');
-   const label = document.getElementById('trustPercentLabel');
    fill.style.width = percent + '%';
    fill.style.background = percent >= 60 ? 'var(--stamp-green)' : percent >= 30 ? '#d9822b' : 'var(--stamp-red)';
-   label.textContent = `ДОВЕРИЕ: ${percent}%`;
+   document.getElementById('trustPercentLabel').textContent = `ДОВЕРИЕ: ${percent}%`;
  }
 
  function renderQuizStep() {
@@ -852,9 +1113,10 @@
 
    qObj.options.forEach((opt, idx) => {
      const btn = document.createElement('button');
+     btn.type = 'button';
      btn.className = 'answer-btn';
      btn.innerHTML = `<span style="color:var(--stamp-red);">[${letters[idx]}]</span> <span>${escapeHtml(opt)}</span>`;
-     btn.onclick = () => handleAnswer(idx, btn);
+     btn.addEventListener('click', () => handleAnswer(idx, btn));
      container.appendChild(btn);
    });
  }
@@ -867,25 +1129,18 @@
    const isRight = selectedIdx === qObj.correct;
    const allBtns = document.querySelectorAll('#quizOptionsContainer .answer-btn');
 
-   userAnswersLog.push({
-     q: qObj.q,
-     chosen: qObj.options[selectedIdx],
-     right: qObj.options[qObj.correct],
-     isRight: isRight
-   });
-
    if (isRight) {
      correctCount++;
      btnElement.classList.add('correct');
      haptic('success');
    } else {
      btnElement.classList.add('wrong');
-     allBtns[qObj.correct].classList.add('correct');
+     if (allBtns[qObj.correct]) allBtns[qObj.correct].classList.add('correct');
      haptic('error');
    }
 
-   const currentPercent = Math.round((correctCount / activeCase.questions.length) * 100);
-   updatePolygraph(currentPercent);
+   const percent = Math.round((correctCount / activeCase.questions.length) * 100);
+   updatePolygraph(percent);
 
    setTimeout(() => {
      currentStep++;
@@ -894,10 +1149,10 @@
      } else {
        finishInterrogation();
      }
-   }, 850);
+   }, 800);
  }
 
- function finishInterrogation() {
+ async function finishInterrogation() {
    const total = activeCase.questions.length;
    const score = Math.round((correctCount / total) * 100);
    const box = document.getElementById('verdictBox');
@@ -905,79 +1160,66 @@
    const sub = document.getElementById('verdictSub');
    const comment = document.getElementById('verdictComment');
 
-   let statusTag = 'ПОДОЗРЕВАЕМЫЙ';
+   let verdictTag = 'ПОДОЗРЕВАЕМЫЙ';
    box.classList.remove('trusted');
 
    if (score >= 80) {
      box.classList.add('trusted');
      title.textContent = 'СВОЙ ЧЕЛОВЕК • ДОПУЩЕН';
-     statusTag = 'СВОЙ ЧЕЛОВЕК';
-     comment.innerHTML = `Детектор подтвердил: вы знаете <strong>${escapeHtml(activeCase.author)}</strong> как свои пять пальцев (${correctCount} из ${total}). Алиби железное!`;
+     verdictTag = 'СВОЙ ЧЕЛОВЕК';
+     comment.innerHTML = `Алиби подтверждено! Вы знаете <strong>${escapeHtml(activeCase.author)}</strong> на ${score}% (${correctCount} из ${total}). Ваша карточка прикреплена на доску выше всех!`;
    } else if (score >= 50) {
      title.textContent = 'ПОД НАБЛЮДЕНИЕМ';
-     statusTag = 'ПОД НАБЛЮДЕНИЕМ';
-     comment.innerHTML = `Показания путаются (${correctCount} из ${total}). Вы вроде знакомы с <strong>${escapeHtml(activeCase.author)}</strong>, но следствие выявило пробелы.`;
+     verdictTag = 'ПОД НАБЛЮДЕНИЕМ';
+     comment.innerHTML = `Есть расхождения в показаниях (${correctCount} из ${total}). Вы на доске расследования, но следствие продолжает слежку.`;
    } else {
      title.textContent = 'ПРОВАЛ • АГЕНТ ПОД ПРИКРЫТИЕМ';
-     statusTag = 'ПРОВАЛ ДОПРОСА';
-     comment.innerHTML = `Тревога! Детектор зашкаливает (${correctCount} из ${total}). Либо вы совсем не знаете <strong>${escapeHtml(activeCase.author)}</strong>, либо заметаете следы.`;
+     verdictTag = 'ПРОВАЛ ДОПРОСА';
+     comment.innerHTML = `Полиграф зашкаливает (${correctCount} из ${total})! Вы попали на доску подозреваемых в самый низ списка.`;
    }
 
-   sub.textContent = `ТОЧНОСТЬ ПОКАЗАНИЙ: ${score}% (${correctCount}/${total})`;
-   saveScoreToLeaderboard(activeCase.caseId, currentUser.first_name + ' (Вы)', score, statusTag);
-   renderLeaderboardTable('resultLeaderboard', activeCase.caseId);
+   sub.textContent = `СОВПАДЕНИЕ ПОКАЗАНИЙ: ${score}% (${correctCount}/${total})`;
+
+   await savePlayerResult(activeCase.id, {
+     player_name: currentUser.name,
+     player_tag: currentUser.username || 'TG',
+     photo_url: currentUser.photo_url || '',
+     score: score,
+     verdict: verdictTag
+   });
+
    showScreen('screenResult');
  }
 
- // МОДАЛЬНОЕ ОКНО РЕНТГЕНА
- let xrayUnlocked = false;
- function openXrayModal() {
-   haptic('light');
-   const list = document.getElementById('xrayList');
-   list.innerHTML = '';
-   userAnswersLog.forEach((item, i) => {
-     const div = document.createElement('div');
-     div.style.marginBottom = '8px';
-     div.style.borderBottom = '1px dashed #999';
-     div.style.paddingBottom = '4px';
-     const secretAnswer = xrayUnlocked
-       ? `<span class="highlight">${escapeHtml(item.right)}</span>`
-       : `<span class="redacted">СЕКРЕТНЫЙ ОТВЕТ</span>`;
-     div.innerHTML = `
-       <strong>${i + 1}. ${escapeHtml(item.q)}</strong><br>
-       Ваш ответ: ${escapeHtml(item.chosen)} ${item.isRight ? '✅' : '❌'}<br>
-       Истина в деле: ${secretAnswer}
-     `;
-     list.appendChild(div);
-   });
-   document.getElementById('xrayModal').classList.add('active');
- }
-
- function unlockXrayDetails() {
-   haptic('success');
-   xrayUnlocked = true;
-   document.getElementById('unlockXrayBtn').style.display = 'none';
-   openXrayModal();
- }
-
- function closeXrayModal() {
-   document.getElementById('xrayModal').classList.remove('active');
- }
-
+ // =========================================================================
  // ШЕРИНГ ССЫЛКИ В TELEGRAM
- function shareCaseLink() {
+ // =========================================================================
+ function shareActiveCase() {
    haptic('medium');
-   const botUsername = 'ВАШ_БОТ_USERNAME'; // Замените на username вашего бота
-   const shareUrl = `https://t.me/${botUsername}/app?startapp=${activeCase.caseId}`;
-   const text = `🕵️‍♂️ Секретное дело №${activeCase.caseId} от ${activeCase.author}! Пройди допрос на детекторе дружбы и посмотри своё место в общем рейтинге:`;
+   const encoded = encodeCaseToParam(activeCase);
+   const paramValue = supabaseClient ? activeCase.id : ('data_' + encoded);
+
+   let shareUrl = '';
+   if (BOT_USERNAME && BOT_USERNAME !== 'ВАШ_БОТ_USERNAME') {
+     shareUrl = `https://t.me/${BOT_USERNAME}?startapp=${paramValue}`;
+   } else {
+     const baseUrl = window.location.href.split('?')[0];
+     shareUrl = `${baseUrl}?case=${paramValue}`;
+   }
+
+   const shareText = `🕵️‍♂️ Секретное дело от ${activeCase.author}! Пройди допрос на детекторе дружбы — твоя карточка с фото и результатом попадёт на общую доску улик:`;
 
    if (tg && tg.openTelegramLink) {
-     const fullShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
-     tg.openTelegramLink(fullShare);
-   } else {
-     navigator.clipboard.writeText(`${text} ${shareUrl}`);
-     alert('Ссылка на дело скопирована в буфер обмена:
+     const tgShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+     tg.openTelegramLink(tgShare);
+   } else if (navigator.clipboard) {
+     navigator.clipboard.writeText(`${shareText}
+${shareUrl}`);
+     alert('Ссылка на ваш тест скопирована! Отправьте её друзьям:
+
 ' + shareUrl);
+   } else {
+     prompt('Скопируйте ссылку и отправьте друзьям:', shareUrl);
    }
  }
 
@@ -989,8 +1231,89 @@
      .replace(/"/g, '&quot;');
  }
 
- // Инициализация таблицы на главной
- renderLeaderboardTable('homeLeaderboard', activeCase.caseId);
+ // =========================================================================
+ // ПРИВЯЗКА ВСЕХ КНОПОК ПОСЛЕ ЗАГРУЗКИ СТРАНИЦЫ
+ // =========================================================================
+ document.addEventListener('DOMContentLoaded', async () => {
+   initUserAuth();
+   await loadActiveCase();
+
+   document.getElementById('btnOpenBuilder').addEventListener('click', () => {
+     haptic('medium');
+     document.getElementById('authorInput').value = currentUser.name;
+     renderBuilderQuestions();
+     showScreen('screenBuilder');
+   });
+
+   document.getElementById('btnStartCurrentCase').addEventListener('click', () => {
+     startInterrogation();
+   });
+
+   document.getElementById('btnAddQuestion').addEventListener('click', () => {
+     haptic('medium');
+     draftQuestions.push({ q: '', options: ['', '', '', ''], correct: 0 });
+     renderBuilderQuestions();
+   });
+
+   document.getElementById('btnSaveCase').addEventListener('click', async () => {
+     const author = document.getElementById('authorInput').value.trim() || currentUser.name;
+     const valid = draftQuestions.filter(item =>
+       item.q.trim() !== '' && item.options.every(o => o.trim() !== '')
+     );
+     if (valid.length === 0) {
+       alert('Заполни хотя бы один вопрос и все 4 ответа!');
+       return;
+     }
+
+     const newCase = {
+       id: 'CASE-' + Math.floor(100 + Math.random() * 899),
+       author: author,
+       questions: valid
+     };
+
+     activeCase = newCase;
+     await saveCaseToCloud(newCase);
+     haptic('success');
+     shareActiveCase();
+     showScreen('screenHome');
+   });
+
+   document.getElementById('btnBackHome1').addEventListener('click', () => showScreen('screenHome'));
+   document.getElementById('btnBackHome2').addEventListener('click', () => showScreen('screenHome'));
+   document.getElementById('btnShareCase').addEventListener('click', shareActiveCase);
+
+   document.getElementById('btnCreateOwnFromResult').addEventListener('click', () => {
+     document.getElementById('authorInput').value = currentUser.name;
+     renderBuilderQuestions();
+     showScreen('screenBuilder');
+   });
+
+   document.getElementById('btnConfirmManualLogin').addEventListener('click', () => {
+     const val = document.getElementById('manualNickInput').value.trim();
+     if (!val) return;
+     currentUser = {
+       id: 'manual_' + Date.now(),
+       name: val.replace(/^@/, ''),
+       username: val.startsWith('@') ? val : '@' + val,
+       photo_url: '',
+       isTelegram: false
+     };
+     localStorage.setItem('detective_manual_user', JSON.stringify(currentUser));
+     updateAuthUI();
+     document.getElementById('loginModal').classList.remove('active');
+   });
+
+   document.getElementById('btnCloseLoginModal').addEventListener('click', () => {
+     document.getElementById('loginModal').classList.remove('active');
+   });
+
+   window.addEventListener('resize', () => {
+     drawRedThreads('homePinnedGrid', 'homeStringsSvg');
+     drawRedThreads('resultPinnedGrid', 'resultStringsSvg');
+   });
+
+   showScreen('screenHome');
+ });
 </script>
 </body>
 </html>
